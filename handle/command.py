@@ -212,7 +212,7 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
     
                 admin = None
                 if reply_user_tg_id is not None and reply_user_tg_id > 0:
-                    admin = db.get_group_admin(group_tg_id, reply_user_tg_id)
+                    admin = db.group_admin_one(group_tg_id, reply_user_tg_id)
                 else:
                     pattern = r'下管理\s*@([^\s]*)'
                     result = re.search(pattern, text)
@@ -521,15 +521,15 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
         if actType != '下押' and actAmount == 0:
             return net.sendMessageOne(botUrl, group_tg_id, '缺少%s金额' % actType, msg_tg_id)
 
-        pattern = r'公群(\s*)(\d+)(.*)已押(\s*)(\d+\.?\d?)([百千万亿]*)(u|U|美金)(.*)'
+        pattern = r'公群\s*(\d+).*已押\s*(\d+\.?\d?)([百千万亿]*)(u|U|美金)(.*)'
         result = re.search(pattern, title)
         if result is None:
             return
 
-        groupNum = result.group(2)
-        currentDeposit = helpp.to_num_new(result.group(5))
+        groupNum = result.group(1)
+        currentDeposit = helpp.to_num_new(result.group(2))
 
-        depositShort = result.group(6)
+        depositShort = result.group(3)
         if depositShort == "百":
             currentDeposit *= 100
         elif depositShort == "千":
@@ -539,10 +539,44 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
         elif depositShort == "亿":
             currentDeposit *= 100000000
 
-        if actAmount == 0:
-            actAmount = currentDeposit
+        totalDeposit = currentDeposit
 
-        if actAmount > currentDeposit:
+        pattern = r'暂冻\s*(\d+\.?\d?)([百千万亿]*)(u|U|美金)'
+        result = re.search(pattern, title)
+        if result is not None:
+            currentDeposit = helpp.to_num_new(result.group(1))
+            depositShort = result.group(2)
+            if depositShort == "百":
+                currentDeposit *= 100
+            elif depositShort == "千":
+                currentDeposit *= 1000
+            elif depositShort == "万":
+                currentDeposit *= 10000
+            elif depositShort == "亿":
+                currentDeposit *= 100000000
+
+            totalDeposit += currentDeposit
+
+        pattern = r'封存\s*(\d+\.?\d?)([百千万亿]*)(u|U|美金)'
+        result = re.search(pattern, title)
+        if result is not None:
+            currentDeposit = helpp.to_num_new(result.group(1))
+            depositShort = result.group(2)
+            if depositShort == "百":
+                currentDeposit *= 100
+            elif depositShort == "千":
+                currentDeposit *= 1000
+            elif depositShort == "万":
+                currentDeposit *= 10000
+            elif depositShort == "亿":
+                currentDeposit *= 100000000
+
+            totalDeposit += currentDeposit
+
+        if actAmount == 0:
+            actAmount = totalDeposit
+
+        if actAmount > totalDeposit:
             return net.sendMessageOne(botUrl, group_tg_id, '操作金额超出押金')
             
         actAmount = actAmount - 3
