@@ -97,7 +97,7 @@ def get_btns(group_tg_id, flag=False):
             },
             {
                 "text": "土豆公群",
-                "url": "https://t.me/daqun30/153680",
+                "url": "https://t.me/tdgq/156455",
             },
         ],
     ]

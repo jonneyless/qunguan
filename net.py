@@ -1148,8 +1148,6 @@ def sendMessageOneWithBtn(bot_url, chat_id, text, btns):
     if response is not None:
         response_text = json.loads(response.text)
         
-        # print(response_text)
-        
         if "ok" in response_text and response_text["ok"]:
             if "result" in response_text:
                 message_id = response_text["result"]["message_id"]

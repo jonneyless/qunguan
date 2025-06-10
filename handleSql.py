@@ -68,8 +68,6 @@ class MyThread(threading.Thread):
                         s3Path = "photos/%s/%s/%s.%s" % (currentDateTime.year, currentDateTime.month, fileUniqueId, getFileExt(savePath))
                         
                         upload_files(savePath, s3Path)
-                        
-                        print(s3Path)
 
                         db.message_update_media(msg_id, fileType, s3Path, item["mediaParams"], chatId, message_tg_id)
                     

@@ -25,8 +25,9 @@ class MyThread(threading.Thread):
                 time.sleep(1)
             else:
                 # print(item)
-                
-                # print("%s %s %s" % (item["group_tg_id"], item["user_tg_id"], item["text"]))
+
+                if item["group_tg_id"] == -1002429135308:
+                    print("%s %s %s" % (item["group_tg_id"], item["user_tg_id"], item["text"]))
                 
                 if item["text"] == "担保开启":
                     pass

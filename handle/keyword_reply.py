@@ -70,7 +70,7 @@ def keyword_reply(item):
             msgId1 = sendMessageOneWithBtn(botUrl, chatId, baobei1(), btn_baobei())
             
             replyMsgIds.append(msgId1)
-        elif text == "上押" and False:
+        elif text == "上押":
             msgId1 = sendMessageOneWithBtn(botUrl, chatId, shangya1(), None)
             msgId2 = sendMessageOneWithBtn(botUrl, chatId, shangya2(), None)
             msgId3 = sendPhotoOne(botUrl, chatId, "https://testwelcome.fsa2.xyz/img/shangya2025.jpg", "", None)

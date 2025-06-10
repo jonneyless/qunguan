@@ -154,7 +154,9 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, created_at_timestamp,
         db.group_set_media_clean(group_tg_id, 2)
         
         title_temp = title.upper()
-        title_new = "公群%s 已退押" % group_num 
+        title_new = "公群%s 已退押" % group_num
+        if title_temp.find("土豆公群") >= 0:
+            title_new = "土豆公群%s 已退押" % group_num
         if title_temp.find("VIP") >= 0:
             title_new = "VIP公群%s 已退押" % group_num 
         
@@ -234,7 +236,7 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, created_at_timestamp,
             [
                 {
                     "text": "土豆公群",
-                    "url": "https://t.me/hwdb3388",
+                    "url": "https://t.me/tdgq/156455",
                 },
                 {
                     "text": "联系客服",

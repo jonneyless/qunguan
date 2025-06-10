@@ -426,10 +426,12 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
             elif depositUnit == "万":
                 currentDeposit *= 10000
     
-            # currentDeposit -= decreaseDeposit
-            currentDeposit = float(currentDeposit - decreaseDeposit)
-    
-            title_new = "公群%s%s%s【办理押金下发中】已押%s%sU【+冻结%sU】%s" % (result.group(1), result.group(2), result.group(3), result.group(4), currentDeposit, decreaseDeposit, result.group(7))
+            currentDeposit = helpp.to_num_new(float(currentDeposit - decreaseDeposit))
+
+            prefix = "公群"
+            if "土豆" in title:
+                prefix = "土豆公群"
+            title_new = "%s%s%s%s【办理押金下发中】已押%s%sU【+冻结%sU】%s" % (prefix, result.group(1), result.group(2), result.group(3), result.group(4), currentDeposit, decreaseDeposit, result.group(7))
             setGroupTitle(bot_url, group_tg_id, title_new, title)
             
         return
@@ -465,10 +467,12 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
             elif depositUnit == "万":
                 currentDeposit *= 10000
     
-            # currentDeposit -= decreaseDeposit
-            currentDeposit = float(currentDeposit - decreaseDeposit)
-    
-            title_new = "公群%s%s%s【办理减押中】已押%s%sU【+暂冻%sU】%s" % (result.group(1), result.group(2), result.group(3), result.group(4), currentDeposit, decreaseDeposit, result.group(7))
+            currentDeposit = helpp.to_num_new(float(currentDeposit - decreaseDeposit))
+
+            prefix = "公群"
+            if "土豆" in title:
+                prefix = "土豆公群"
+            title_new = "%s%s%s%s【办理减押中】已押%s%sU【+暂冻%sU】%s" % (prefix, result.group(1), result.group(2), result.group(3), result.group(4), currentDeposit, decreaseDeposit, result.group(7))
             setGroupTitle(bot_url, group_tg_id, title_new, title)
     
             if group_boss is not None:
@@ -521,7 +525,7 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
         if actType != '下押' and actAmount == 0:
             return net.sendMessageOne(botUrl, group_tg_id, '缺少%s金额' % actType, msg_tg_id)
 
-        pattern = r'公群\s*(\d+).*已押\s*(\d+\.?\d?)([百千万亿]*)(u|U|美金)(.*)'
+        pattern = r'公群\s*(\d+).*已押\s*([\d\.]*)([百千万亿]*)(u|U|美金)(.*)'
         result = re.search(pattern, title)
         if result is None:
             return
@@ -607,7 +611,7 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
             if is_admin:
                 ope_flag = True
                 
-            pattern = r'[\d卡码]+'
+            pattern = r'[\d一二三四五六七八九十百干万卡码]+'
             result = re.search(pattern, reply_text)
             if result is not None:
                 notice_flag = True
@@ -618,7 +622,7 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
             net.deleteMessageOne(bot_url, group_tg_id, reply_message_tg_id)
             net.deleteMessageOne(bot_url, group_tg_id, msg_tg_id)
             
-            if notice_flag and int(group_tg_id) == -1002665671359:
+            if notice_flag:
                 helpp.noticeForDeleted(bot_url, group_tg_id)
             
         return
@@ -1172,7 +1176,7 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
         admin = db.group_admin_one(group_tg_id, user_tg_id)
         if admin:
             bot_url = helpp.get_bot_url(group_tg_id, 1, True)
-            
+
             flag = net.setChatPermissions(bot_url, group_tg_id, False)
             if flag:
                 db.group_set_open_status(group, 2)

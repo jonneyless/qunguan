@@ -205,7 +205,7 @@ def group_danbao_init(group_tg_id):
     opm = OPMysql()
 
     sql = "update groups set business_detail_type = 1, is_yinliu = 2 where chat_id = '%s'" % group_tg_id
-    print(sql)
+    # print(sql)
 
     result = opm.op_update(sql)
 
@@ -218,7 +218,7 @@ def group_danbao_open(group_tg_id):
     opm = OPMysql()
 
     sql = "update groups set opening_at = '%s' where chat_id = '%s'" % (get_current_time(), group_tg_id)
-    print(sql)
+    # print(sql)
 
     result = opm.op_update(sql)
 
@@ -398,6 +398,18 @@ def user_group_new_one(group_tg_id, user_tg_id):
     opm = OPMysql()
 
     sql = "select id, created_at, status_in from user_group_new where group_tg_id = '%s' and user_tg_id = '%s'" % (group_tg_id, user_tg_id)
+
+    result = opm.op_select_one(sql)
+
+    opm.dispose()
+
+    return result
+
+
+def user_group_new_one_by_groups(group_tg_ids, user_tg_id):
+    opm = OPMysql()
+
+    sql = opm.cur.mogrify("select id, created_at, status_in from user_group_new where user_tg_id = '%s' and group_tg_id in %s", (user_tg_id, group_tg_ids))
 
     result = opm.op_select_one(sql)
 
@@ -1371,8 +1383,9 @@ def group_admin_save(group_tg_id, user_tg_id, custom_title=""):
     try:
         result = opm.op_update(sql)
     except Exception as e:
+        pass
         # group_admin_title_update(group_tg_id, user_tg_id, custom_title)
-        print("sql %s %s" % (sql, e))
+        # print("sql %s %s" % (sql, e))
 
     opm.dispose()
     

@@ -24,7 +24,8 @@ class MyThread(threading.Thread):
                 # print("%s sleep 3，%s" % (threadName, get_current_time()))
                 time.sleep(3)
             else:
-                # print("%s %s %s" % (item["group_tg_id"], item["user_tg_id"], item["text"]))
+                if item["group_tg_id"] == -1002429135308:
+                    print("%s %s %s" % (item["group_tg_id"], item["user_tg_id"], item["text"]))
                 
                 danbao.index(item["group_tg_id"], item["user_tg_id"], item["msg_tg_id"], item["text"], item["group"], item["created_at_timestamp"], item)
                 
