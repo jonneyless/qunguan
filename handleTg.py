@@ -7,16 +7,15 @@ import net
 import helpp
 import math
 from assist import get_current_time
-from config import vip_group_tg_id, svip_group_tg_id, boss_group_tg_id, ad_group_tg_id, boss_td_group_tg_id
+from config import vip_group_tg_id, svip_group_tg_id, boss_group_tg_id, ad_group_tg_id, boss_td_group_tg_id, threadNumMaps
 
-
-thread_num = 128
+thread_num = threadNumMaps['tg']
 
 def delete_one(bot_url, group_tg_id, user_tg_id, message_tg_id, reason="", ope_user_tg_id=""):
     msg_tg_ids100 = []
     msg_tg_ids100.append(message_tg_id)
     
-    flag, description = net.deleteMessagesWrap(bot_url, group_tg_id, msg_tg_ids100)
+    flag, description = net.deleteMessagesWrap(bot_url, group_tg_id, msg_tg_ids100, user_tg_id == 6097247110)
     for msg_tg_id in msg_tg_ids100:
         if flag:
             db.message_delete(group_tg_id, msg_tg_id)

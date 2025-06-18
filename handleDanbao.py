@@ -1,13 +1,11 @@
 import threading
 import time
 
-import helpp
-from assist import get_current_time
-from lib import db_redis
+from config import threadNumMaps
 from handle import danbao
+from lib import db_redis
 
-
-thread_num = 1
+thread_num = threadNumMaps['danbao']
 
 
 class MyThread(threading.Thread):

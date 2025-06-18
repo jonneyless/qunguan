@@ -1,12 +1,12 @@
 import threading
 import time
 
+from config import threadNumMaps
 from lib import db_redis
 import net
 from assist import get_current_time, get_current_timestamp
 
-
-thread_num = 1
+thread_num = threadNumMaps['delMsg']
 
 
 class MyThread(threading.Thread):

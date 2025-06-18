@@ -2,12 +2,11 @@ import threading
 import time
 
 from assist import get_current_time
-from lib import db_redis
+from config import threadNumMaps
 from handle import approve
-from config import boss_td_group_tg_id
+from lib import db_redis
 
-
-thread_num = 16
+thread_num = threadNumMaps['approve']
 
 
 class MyThread(threading.Thread):

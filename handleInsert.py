@@ -1,14 +1,12 @@
 import threading
 import time
 
-import helpp
 from assist import get_current_time
-import assist
-from lib import db_redis
+from config import threadNumMaps
 from lib import db
+from lib import db_redis
 
-
-thread_num = 4
+thread_num = threadNumMaps['insert']
 
     
 class MyThread(threading.Thread):

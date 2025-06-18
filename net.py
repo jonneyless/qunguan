@@ -43,11 +43,11 @@ def getDeleteMessagesRetry(result):
         return False
         
         
-def deleteMessagesWrap(bot_url, chat_id, message_ids):
+def deleteMessagesWrap(bot_url, chat_id, message_ids, debug=False):
     description = ""
     
     try:
-        return deleteMessages(bot_url, chat_id, message_ids)
+        return deleteMessages(bot_url, chat_id, message_ids, debug)
     except Exception as e:
         description = e
         print("deleteMessagesWrap Exception: %s" % e)
@@ -56,7 +56,7 @@ def deleteMessagesWrap(bot_url, chat_id, message_ids):
         
         
 @retry(stop_max_attempt_number=1, retry_on_result=getDeleteMessagesRetry)
-def deleteMessages(bot_url, chat_id, message_ids):
+def deleteMessages(bot_url, chat_id, message_ids, debug=False):
     tg_url = bot_url + "deleteMessages"
     
     headers = headers_tg
@@ -77,6 +77,11 @@ def deleteMessages(bot_url, chat_id, message_ids):
     
     flag = False
     description = ""
+
+    if debug:
+        print("[debug] deleteMessages response: %s" % tg_url)
+        if response is not None:
+            print(response.json())
     
     # flag = False 删除失败，不需要重试：信息已不存在
     # flag = True 删除成功，不需要重试
@@ -1178,6 +1183,21 @@ def setChatTitle(bot_url, chat_id, title):
             flag = True
     
     return flag
+
+
+def deleteChatPhoto(bot_url, chat_id):
+    tg_url = bot_url + "deleteChatPhoto"
+
+    headers = headers_tg
+
+    data = {
+        "chat_id": chat_id,
+    }
+
+    try:
+        requests.post(tg_url, json=data, headers=headers, timeout=15)
+    except Exception as e:
+        print("deleteChatPhoto Exception: %s" % e)
     
     
 def pinChatMessage(bot_url, chat_id, message_id):

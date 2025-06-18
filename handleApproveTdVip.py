@@ -1,13 +1,12 @@
 import threading
 import time
 
-from assist import get_current_time
-from lib import db_redis, db
-from handle import approve
 import net
+from assist import get_current_time
+from config import threadNumMaps
+from lib import db_redis, db
 
-
-thread_num = 2
+thread_num = threadNumMaps['approveTd']
 
 
 class MyThread(threading.Thread):
@@ -26,7 +25,7 @@ class MyThread(threading.Thread):
             else:
                 group_tg_id = int(item["group_tg_id"])
                 user_tg_id = int(item["user_tg_id"])
-                
+
                 flag = False
                 if group_tg_id in [-1002665751021, -1002870801553, -1002708576004]:
                     # -1002665751021 新群老板群
@@ -67,15 +66,15 @@ class MyThread(threading.Thread):
                     obj = db.user_group_new_one(-1002269548227, user_tg_id)
                     if obj is not None:
                         flag = True
-                    
+
                 if flag:
                     bot_url = "https://api.telegram.org/bot8107033334:AAE3Qetvz1L2K3zGuQAM3T_7cb8qsdkhwV8/"
-                    
+
                     flag, description = net.approveChatJoinRequestWrap(bot_url, group_tg_id, user_tg_id)
-                    
+
                     print("%s %s" % (group_tg_id, user_tg_id))
-                    
-                    
+
+
 def main():
     threads = []
     for i in range(thread_num):
@@ -90,5 +89,3 @@ def main():
 if __name__ == '__main__':
     print("handleApprove...")
     main()
-    
-    

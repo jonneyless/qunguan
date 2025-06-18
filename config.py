@@ -1,7 +1,9 @@
-import os
-from dotenv import load_dotenv
+import logging
 
-load_dotenv()
+from environs import Env
+
+env = Env()
+env.read_env()
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -15,37 +17,32 @@ official_bot_tg_ids = [
 # ----------------------------------------------------------------------------------------------------------------------
 
 mysqlInfo = {
-    "host": '127.0.0.1',
-    "db": 'welcome',
-    "user": 'root',
-    "passwd": '34395134c6e8c940',
-    "port": 3306
+    "host": env.str("DB_HOST", "127.0.0.1"),
+    "db": env.str("DB_DATABASE", "welcome"),
+    "user": env.str("DB_USER", "root"),
+    "passwd": env.str("DB_PASS", "34395134c6e8c940"),
+    "port": env.int("DB_PORT", 3306),
 }
 
 mysqlInfoLog = {
-    "host": '18.141.191.164',
-    "db": 'welcome',
-    "user": 'welcomelog',
-    "passwd": 'yNiNHYZSLykpmT8e',
-    "port": 3306
+    "host": env.str("DB_HOST", "18.141.191.164"),
+    "db": env.str("DB_DATABASE", "welcome"),
+    "user": env.str("DB_USER", "welcomelog"),
+    "passwd": env.str("DB_PASS", "yNiNHYZSLykpmT8e"),
+    "port": env.int("DB_PORT", 3306),
 }
 
 # ----------------------------------------------------------------------------------------------------------------------
 
+
 qunguan_bot_url_new = "https://api.telegram.org/bot5934378871:AAFE7Opsl4H2CigrkVcXnBl5ANxT0KF_d0c/"
 qunguan_tg_id_new = 5934378871
 
-qunguan_bot_url = "https://api.telegram.org/bot8059171257:AAGZ4bXH3tWS_-GfJAIFR1jYhdZJnKRobKU/"
-qunguan_tg_id = 2094467068
+qunguan_bot_url = "https://api.telegram.org/bot"+env.str("QG_BOT_TOKEN", "8059171257:AAGZ4bXH3tWS_-GfJAIFR1jYhdZJnKRobKU")+"/"
+qunguan_tg_id = env.int("QG_BOT_TG_ID", 2094467068)
 
-qunguan_back_bot_url = "https://api.telegram.org/bot8059171257:AAGZ4bXH3tWS_-GfJAIFR1jYhdZJnKRobKU/"
-qunguan_back_tg_id = 6245957008
-
-# qunguan_bot_url = "https://api.telegram.org/bot2094467068:AAEPpPFe2mxoT8eeWeg-rMBy-ArsQ3ER87Y/"
-# qunguan_tg_id = 2094467068
-
-# qunguan_back_bot_url = "https://api.telegram.org/bot6245957008:AAFlAhO2ULFioLWlYMddSHyV5W00lkW54os/"
-# qunguan_back_tg_id = 6245957008
+qunguan_back_bot_url = "https://api.telegram.org/bot"+env.str("QG_BACK_BOT_TOKEN", "8059171257:AAGZ4bXH3tWS_-GfJAIFR1jYhdZJnKRobKU")+"/"
+qunguan_back_tg_id = env.int("QG_BACK_BOT_TG_ID", 6245957008)
 
 # ----------------------------------------------------------------------------------------------------------------------
 
@@ -118,10 +115,10 @@ photo_frequency_limit_quantity = 4
 
 # ----------------------------------------------------------------------------------------------------------------------
 
-aws_access_key_id = "AKIAQ22ZYM2CHOZBOXUV"
-aws_secret_access_key = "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"
-region_name = "ap-southeast-1"
-bucket_name = "gongqun"
+aws_access_key_id = env.str("AWS_ACCESS_KEY_ID", "AKIAQ22ZYM2CHOZBOXUV")
+aws_secret_access_key = env.str("AWS_SECRET_ACCESS_KEY", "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")
+region_name = env.str("AWS_REGION_NAME", "ap-southeast-1")
+bucket_name = env.str("AWS_BUCKET_NAME", "gongqun")
 
 # ----------------------------------------------------------------------------------------------------------------------
 
@@ -129,9 +126,46 @@ check_words = ["验群", "担保信息", "群信息", "验下群", "验证", "�
 
 # ----------------------------------------------------------------------------------------------------------------------
 
-token_gongquntjbot = os.getenv("token_gongquntjbot")
+token_gongquntjbot = env.str("GQTJBOT_TOKEN", "7650235310:AAGyIgtvoParADrNwG3nZU8lv8Fprp5LpUU")
 
 notice_group_tg_id_at_official = "-1002326696464"
 
 
+logFile = env.str("LOG_FILE", 'logs/service.log')
+logFormat = env.str("LOG_FORMAT", "%(asctime)s [%(levelname)s] %(message)s")
+logDateFormat = env.str("LOG_DATE_FORMAT", "%Y-%m-%d %H:%M:%S")
+logLevel = env.str("LOG_LEVEL", 'error')
+if logLevel == "debug":
+    logLevel = logging.DEBUG
+elif logLevel == "info":
+    logLevel = logging.INFO
+elif logLevel == "error":
+    logLevel = logging.ERROR
+else:
+    logLevel = logging.NOTSET
+
+threadNumMaps = {
+    'approve': env.int("THREAD_NUM_APPROVE", 32),
+    'approveTd': env.int("THREAD_NUM_APPROVE_TD", 2),
+    'callback': env.int("THREAD_NUM_CALLBACK", 4),
+    'command': env.int("THREAD_NUM_COMMAND", 8),
+    'danbao': env.int("THREAD_NUM_DANBAO", 1),
+    'delMsg': env.int("THREAD_NUM_DEL_MSG", 1),
+    'errorUser': env.int("THREAD_NUM_ERROR_USER", 8),
+    'insert': env.int("THREAD_NUM_INSERT", 4),
+    'msg': env.int("THREAD_NUM_MSG", 128),
+    'msg48': env.int("THREAD_NUM_MSG48", 16),
+    'sj': env.int("THREAD_NUM_SJ", 1),
+    'sql': env.int("THREAD_NUM_SQL", 32),
+    'tg': env.int("THREAD_NUM_TG", 128),
+    'tgError': env.int("THREAD_NUM_TG_ERROR", 32),
+    'tgOld': env.int("THREAD_NUM_TG_OLD", 128),
+    'tgTest': env.int("THREAD_NUM_TG_TEST", 1),
+    'user': env.int("THREAD_NUM_USER", 8),
+    'userGroup': env.int("THREAD_NUM_USER_GROUP", 32),
+    'userIn': env.int("THREAD_NUM_USER_IN", 8),
+    'userSpecial': env.int("THREAD_NUM_USER_SPECIAL", 32),
+    'forewarning': env.int("THREAD_NUM_FOREWARNING", 1),
+    'keyword': env.int("THREAD_KEYWORD", 1),
+}
 

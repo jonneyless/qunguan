@@ -1,14 +1,14 @@
-import time
+import datetime
 import re
+
 import assist
 import helpp
 import net
+import template
+from config import check_words
 from handle import danbao
 from lib import db
 from lib import db_redis
-import template
-from config import check_words
-import config
 
 
 def showAdmins(bot_url, group_tg_id, srcGroupId):
@@ -179,6 +179,17 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
         return
 
 
+    if text == "删除群头像":
+        official = db.official_one(user_tg_id)
+
+        if official:
+            bot_url = helpp.get_bot_url(group_tg_id, 1, True)
+
+            net.deleteChatPhoto(bot_url, group_tg_id)
+
+        return
+
+
     if group_flag == 4:
         if text == "下管理":
             # 移除非官方 管理
@@ -328,6 +339,7 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
         
             # 同步群名
             title_new = chatInfo['title'].replace('【办理转押中】', '')
+            title_new = title_new.replace("土豆公群", "公群")
             title_new = title_new.replace('公群%s' % srcGroup['group_num'], '公群%s' % destGroupNum)
             setGroupTitle(destBotUrl, group_tg_id, title_new, title)
         
@@ -372,6 +384,7 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
             bot_url = helpp.get_bot_url(group_tg_id, 1, True)
             net.sendMessageOne(bot_url, group_tg_id, '本群办理转押中，如有纠纷或未完成交易的，请2小时内及时联系我申报！', pin=True)
             title_new = title.replace('已押', '【办理转押中】已押')
+            title_new = title_new.replace("土豆公群", "公群")
             setGroupTitle(bot_url, group_tg_id, title_new, title)
             closeGroup(bot_url, group)
             
@@ -387,6 +400,7 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
             bot_url = helpp.get_bot_url(group_tg_id, 1, True)
             net.sendMessageOne(bot_url, group_tg_id, '本群办理退押中，如有纠纷或未完成交易的，请2小时内及时联系我申报，已办理退押过后不予受理！', pin=True)
             title_new = title.replace('已押', '【办理退押中】已押')
+            title_new = title_new.replace("土豆公群", "公群")
             setGroupTitle(bot_url, group_tg_id, title_new, title)
             closeGroup(bot_url, group)
             recycleAdmin(bot_url, group_tg_id)
@@ -411,7 +425,7 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
             bot_url = helpp.get_bot_url(group_tg_id, 1, True)
             net.sendMessageOne(bot_url, group_tg_id, '本群办理押金下发中，如有纠纷或未完成交易的，请2小时内及时联系我申报！', pin=True)
     
-            pattern = r'公群(\s*)(\d+)(.*)已押(\s*)(\d+\.?\d?)([百千万亿]*)[uU](.*)'
+            pattern = r'公群(\s*)(\d+)(.*)已押(\s*)([\d\.]*)([百千万亿]*)[uU](.*)'
             result = re.search(pattern, title)
             if result is None:
                 return None
@@ -429,9 +443,7 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
             currentDeposit = helpp.to_num_new(float(currentDeposit - decreaseDeposit))
 
             prefix = "公群"
-            if "土豆" in title:
-                prefix = "土豆公群"
-            title_new = "%s%s%s%s【办理押金下发中】已押%s%sU【+冻结%sU】%s" % (prefix, result.group(1), result.group(2), result.group(3), result.group(4), currentDeposit, decreaseDeposit, result.group(7))
+            title_new = "%s%s%s%s【办理押金下发中】已押%s%sU【+冻结%sU】%s" % (prefix, result.group(1), result.group(2), result.group(3), result.group(4), helpp.num_strip_zero(currentDeposit), helpp.num_strip_zero(decreaseDeposit), result.group(7))
             setGroupTitle(bot_url, group_tg_id, title_new, title)
             
         return
@@ -453,7 +465,7 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
             bot_url = helpp.get_bot_url(group_tg_id, 1, True)
             net.sendMessageOne(bot_url, group_tg_id, '本群办理减押中，如有纠纷或未完成交易的，请2小时内及时联系我申报！', pin=True)
     
-            pattern = r'公群(\s*)(\d+)(.*)已押(\s*)(\d+\.?\d?)([百千万亿]*)[uU](.*)'
+            pattern = r'公群(\s*)(\d+)(.*)已押(\s*)([\d\.]*)([百千万亿]*)[uU](.*)'
             result = re.search(pattern, title)
             if result is None:
                 return None
@@ -470,9 +482,7 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
             currentDeposit = helpp.to_num_new(float(currentDeposit - decreaseDeposit))
 
             prefix = "公群"
-            if "土豆" in title:
-                prefix = "土豆公群"
-            title_new = "%s%s%s%s【办理减押中】已押%s%sU【+暂冻%sU】%s" % (prefix, result.group(1), result.group(2), result.group(3), result.group(4), currentDeposit, decreaseDeposit, result.group(7))
+            title_new = "%s%s%s%s【办理减押中】已押%s%sU【+暂冻%sU】%s" % (prefix, result.group(1), result.group(2), result.group(3), result.group(4), helpp.num_strip_zero(currentDeposit), helpp.num_strip_zero(decreaseDeposit), result.group(7))
             setGroupTitle(bot_url, group_tg_id, title_new, title)
     
             if group_boss is not None:
@@ -589,14 +599,17 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
         bossUsername = ''
         if boss is not None:
             bossUsername = "@" + boss['username']
+
+        orderNum = datetime.datetime.now().strftime('%Y%m%d%H%M%S%f')
         msg = '''
+#编号 GQ%s
 #工号 %s
 #群号 公群 %s
 #用户名 %s
 #手续费 3%s
 #%s %s%s
 #地址 %s
-        ''' % (workNum, groupNum, bossUsername, actUnit, actType, actAmount, actUnit, reply_text)
+        ''' % (orderNum, workNum, groupNum, bossUsername, actUnit, actType, actAmount, actUnit, reply_text)
         
         return net.sendMessageOne(botUrl, group_tg_id, msg)
 
@@ -771,6 +784,8 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
         
         title_old = title
         title_new = text_temp
+
+        title_new = title_new.replace("土豆公群", "公群")
         
         num_old = -1
         num_new = -1
@@ -830,6 +845,8 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
         official = db.official_one(user_tg_id)
         if official:
             bot_url = helpp.get_bot_url(group_tg_id, 1, True)
+
+            title = title.replace("土豆公群", "公群")
             
             net.sendMessageOne(bot_url, group_tg_id, title, msg_tg_id)
             

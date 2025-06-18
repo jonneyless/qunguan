@@ -2,13 +2,12 @@ import threading
 import time
 
 import helpp
-from assist import get_current_time
-from lib import db_redis
-from lib import db
-from handle import callback
 import net
+from config import threadNumMaps
+from handle import callback
+from lib import db_redis
 
-thread_num = 4
+thread_num = threadNumMaps['callback']
 
 
 class MyThread(threading.Thread):

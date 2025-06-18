@@ -1,13 +1,11 @@
 import threading
 import time
 
-import helpp
-from assist import get_current_time
+from config import threadNumMaps
+from handle import command, at
 from lib import db_redis
-from handle import command, danbao, at
 
-
-thread_num = 8
+thread_num = threadNumMaps['command']
 
 
 class MyThread(threading.Thread):
@@ -24,7 +22,7 @@ class MyThread(threading.Thread):
                 # print("%s sleep 1，%s" % (threadName, get_current_time()))
                 time.sleep(1)
             else:
-                # print(item)
+                print(item)
 
                 if item["group_tg_id"] == -1002429135308:
                     print("%s %s %s" % (item["group_tg_id"], item["user_tg_id"], item["text"]))

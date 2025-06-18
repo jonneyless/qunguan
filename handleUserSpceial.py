@@ -1,20 +1,17 @@
 import threading
 import time
 
-from assist import get_current_time, timestamp2time
+import assist
+import helpp
+from config import vip_group_tg_id, svip_group_tg_id, boss_group_tg_id, ad_group_tg_id, threadNumMaps
+from handle import check_user, check_user_in
 from lib import db
 from lib import db_redis
-import helpp
-import assist
-import net
-from handle import check_user, check_user_in
-from config import vip_group_tg_id, svip_group_tg_id, boss_group_tg_id, ad_group_tg_id
-
 
 lock = threading.Lock()
 
 
-thread_num = 32
+thread_num = threadNumMaps['userSpecial']
 
 
 def get_text(title, welcome_info):

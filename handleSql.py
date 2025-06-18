@@ -1,17 +1,14 @@
+import datetime
 import threading
 import time
-import datetime
 
-import helpp
-from assist import get_current_time
-import assist
-from lib import db_redis
-from lib import dbLog as db
+from config import threadNumMaps
 from helpp import getFileDownloadUrl, getFileExt, downloadFile, getFile
+from lib import dbLog as db
+from lib import db_redis
 from lib.s3_helper import upload_files
 
-
-thread_num = 32
+thread_num = threadNumMaps['sql']
 
     
 class MyThread(threading.Thread):

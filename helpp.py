@@ -33,6 +33,18 @@ def to_num_new(num, temp=0):
         return num_int
 
     return round(num_float, 2)
+
+
+def num_strip_zero(num):
+    if num == '':
+        return 0
+
+    num_float = float(num)
+    num_int = int(num)
+    if num_int == num_float:
+        return num_int
+
+    return num_float
     
 
 def to_num(num, temp=0):

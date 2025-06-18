@@ -142,7 +142,7 @@ def btn_tixing5():
         [
             {
                 "text": "商户培训",
-                "url": "https://t.me/haowang996",
+                "url": "https://t.me/tdsh888",
             },
         ],
     ]

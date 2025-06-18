@@ -190,7 +190,8 @@ def index(group_tg_id, user_tg_id, message_tg_id, user, info, hasChinese, forwar
         if is_reply_forward == 1:
             if int(group_tg_id) == -1002243910704 or True:
                 reason = "引用外部频道：%s %s" % (group_tg_id, user_tg_id)
-                # print(reason)
+                if user_tg_id == 6097247110:
+                    print(reason)
                 
                 db_redis.tgData_set({
                     "typee": "delete",

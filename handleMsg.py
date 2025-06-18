@@ -1,18 +1,17 @@
+import re
 import threading
 import time
-import datetime
-import re
 
 import helpp
-from helpp import getFile, getFileDownloadUrl, downloadFile, getFileExt
-from assist import get_current_time, get_current_timestamp, extract_trx_addresses, time2timestamp
-from lib import db_redis
-from lib import db
+import net
+from assist import get_current_timestamp, extract_trx_addresses, time2timestamp
+from config import svip_group_tg_id, threadNumMaps
 from handle import check_msg_word, check_user, msg_other
-from config import svip_group_tg_id
+from helpp import getFile, getFileDownloadUrl, downloadFile
+from lib import db
+from lib import db_redis
 
-
-thread_num = 128
+thread_num = threadNumMaps['msg']
 
 
 def save_check_photo(chatId, userId, msgTgId, fileId):
