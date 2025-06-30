@@ -26,6 +26,10 @@ class MyThread(threading.Thread):
                 group_tg_id = int(item["group_tg_id"])
                 user_tg_id = int(item["user_tg_id"])
 
+                bot_tg_id = None
+                if 'bot_tg_id' in item:
+                    bot_tg_id = int(item["bot_tg_id"])
+
                 flag = False
                 if group_tg_id in [-1002665751021, -1002870801553, -1002708576004]:
                     # -1002665751021 新群老板群
@@ -67,8 +71,17 @@ class MyThread(threading.Thread):
                     if obj is not None:
                         flag = True
 
+                elif group_tg_id == -1002725449555:
+                    obj = db.user_group_new_one_by_groups(["-1002269548227", "-1002870801553", "-1001753191368", "-1001601629727"], user_tg_id)
+                    if obj is not None:
+                        flag = True
+                    print("%s %s" % (user_tg_id, flag))
+
                 if flag:
-                    bot_url = "https://api.telegram.org/bot8107033334:AAE3Qetvz1L2K3zGuQAM3T_7cb8qsdkhwV8/"
+                    if bot_tg_id is not None and bot_tg_id == 7808038529:
+                        bot_url = "https://api.telegram.org/bot7808038529:AAEpZOqbl0CjQcfGNldpmLhFTHVzs6wReTo/"
+                    else:
+                        bot_url = "https://api.telegram.org/bot8107033334:AAE3Qetvz1L2K3zGuQAM3T_7cb8qsdkhwV8/"
 
                     flag, description = net.approveChatJoinRequestWrap(bot_url, group_tg_id, user_tg_id)
 

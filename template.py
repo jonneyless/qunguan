@@ -93,7 +93,7 @@ def btn_kefu():
         [
             {
                 "text": "自助验群",
-                "url": "https://t.me/tudouyanqun_bot",
+                "url": "https://t.me/tudouqg66bot",
             },
         ],
     ]

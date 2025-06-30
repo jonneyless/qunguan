@@ -166,17 +166,17 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
         return
     
 
-    if text == "设置群头像":
-        official = db.official_one(user_tg_id)
-        
-        if official:
-            bot_url = helpp.get_bot_url(group_tg_id, 1, True)
-            
-            net.sendMessageOne(bot_url, group_tg_id, "请发送图片地址")
-            
-            db_redis.waitingAvatar(group_tg_id, user_tg_id)
-        
-        return
+    # if text == "设置群头像":
+    #     official = db.official_one(user_tg_id)
+    #
+    #     if official:
+    #         bot_url = helpp.get_bot_url(group_tg_id, 1, True)
+    #
+    #         net.sendMessageOne(bot_url, group_tg_id, "请发送图片地址")
+    #
+    #         db_redis.waitingAvatar(group_tg_id, user_tg_id)
+    #
+    #     return
 
 
     if text == "删除群头像":
@@ -1147,7 +1147,11 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
        
     if text == "开启权限":
         official = db.official_one(user_tg_id)
-        
+
+        if int(group_tg_id) == -1002164705111:
+            print(user_tg_id)
+            print(official)
+
         if official:
             bot_url = helpp.get_bot_url(group_tg_id, 1, True)
             

@@ -2212,4 +2212,131 @@ def danbao_one_new(group_tg_id, status=1):
     opm.dispose()
 
     return result
-    
+
+
+def getAllGroupsNoLink():
+    opm = OPMysql()
+
+    sql = "select chat_id from `groups` where status_in = 1 and url is null"
+
+    result = opm.op_select_all(sql)
+
+    opm.dispose()
+
+    return result
+
+
+def updateGroupLink(group_id, link):
+    opm = OPMysql()
+
+    sql = "update `groups` set `url` = '%s' where chat_id = '%s'" % (link, group_id)
+
+    opm.op_update(sql)
+
+    opm.dispose()
+
+# ====================================================
+
+
+def group_update_title(data_id, title):
+    opm = OPMysql()
+
+    sql = "update groups set title = '%s' where id = %s" % (title, data_id)
+
+    print(sql)
+
+    result = None
+    try:
+        result = opm.op_update(sql)
+    except Exception as e:
+        print("sql %s %s" % (sql, e))
+
+    opm.dispose()
+
+    return result
+
+
+def group_update_description(data_id, description):
+    opm = OPMysql()
+
+    sql = "update groups set description = '%s' where id = %s" % (description, data_id)
+
+    print(sql)
+
+    result = None
+    try:
+        result = opm.op_update(sql)
+    except Exception as e:
+        print("sql %s %s" % (sql, e))
+
+    opm.dispose()
+
+    return result
+
+
+def group_update_num(data_id, num):
+    opm = OPMysql()
+
+    sql = "update groups set num = %s where id = %s" % (num, data_id)
+
+    print(sql)
+
+    result = None
+    try:
+        result = opm.op_update(sql)
+    except Exception as e:
+        print("sql %s %s" % (sql, e))
+
+    opm.dispose()
+
+    return result
+
+
+def group_update_username(data_id, username):
+    opm = OPMysql()
+
+    sql = "update groups set username = '%s' where id = %s" % (username, data_id)
+
+    print(sql)
+
+    result = None
+    try:
+        result = opm.op_update(sql)
+    except Exception as e:
+        print("sql %s %s" % (sql, e))
+
+    opm.dispose()
+
+    return result
+
+
+def group_update_has_hidden_members(data_id, has_hidden_members):
+    opm = OPMysql()
+
+    sql = "update groups set has_hidden_members = %s where id = %s" % (has_hidden_members, data_id)
+
+    print(sql)
+
+    result = None
+    try:
+        result = opm.op_update(sql)
+    except Exception as e:
+        print("sql %s %s" % (sql, e))
+
+    opm.dispose()
+
+    return result
+
+
+def admin_xuncha_one(group_tg_id):
+    opm = OPMysql()
+
+    sql = "select id, user_id, username, CONCAT(firstname, lastname) as fullname from group_admin where chat_id = '%s' and (fullname like '%%巡查%%' or CONCAT(firstname, lastname) like '%%巡查%%')" % group_tg_id
+
+    # print(sql)
+
+    result = opm.op_select_one(sql)
+
+    opm.dispose()
+
+    return result

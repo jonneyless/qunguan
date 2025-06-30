@@ -22,9 +22,7 @@ class MyThread(threading.Thread):
                 # print("%s sleep 1，%s" % (threadName, get_current_time()))
                 time.sleep(1)
             else:
-                print(item)
-
-                if item["group_tg_id"] == -1002429135308:
+                if item["group_tg_id"] == -1002164705111:
                     print("%s %s %s" % (item["group_tg_id"], item["user_tg_id"], item["text"]))
                 
                 if item["text"] == "担保开启":

@@ -77,6 +77,10 @@ def get_month(created_at):
     created_at_timestamp = time2timestamp(created_at)
     
     return int(time.strftime("%m", time.localtime(created_at_timestamp)))
+
+
+def get_current_date():
+    return time.strftime("%Y-%m-%d", time.localtime())
     
     
 def get_next_month_start_timestamp(temp_timestamp, i=0):

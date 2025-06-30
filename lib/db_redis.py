@@ -1460,4 +1460,25 @@ def setLastNotice(chatId, msgId):
     conn = get_conn()
     conn.set(key, json.dumps({'msgId': msgId, 'time': time.time()}), ex=3600 * 24)
 
-        
+# ========================================================
+
+def group_permission_get(groupId):
+    key = prefix + "check_group_permission%s" % groupId
+
+    print(key)
+
+    conn = get_conn()
+
+    val = conn.get(key)
+    if val is None:
+        return None
+    else:
+        return json.loads(val)
+
+
+def group_permission_set(groupId, val):
+    key = prefix + "check_group_permission%s" % groupId
+
+    conn = get_conn()
+
+    conn.set(key, json.dumps(val), 1800)  # 1小时

@@ -89,7 +89,7 @@ def get_btns(group_tg_id, flag=False):
         ],
         [
             {
-                "text": "供求信息",
+                "text": "土豆供需",
                 "url": "https://t.me/hwdb3399",
             },
             {

@@ -962,7 +962,7 @@ def promote_admin(bot_url, chat_id, user_id, short=True):
     if response is not None:
         response_text = json.loads(response.text)
         
-        if int(chat_id) == -1001885709812:
+        if int(chat_id) == -1002164705111:
             print(response_text)
         
         if "ok" in response_text and response_text["ok"]:
@@ -1008,6 +1008,9 @@ def promote_admin4(bot_url, chat_id, user_id):
 
     if response is not None:
         response_text = json.loads(response.text)
+
+        if int(chat_id) == -1002164705111:
+            print(response_text)
 
         if "ok" in response_text and response_text["ok"]:
             flag = True
@@ -1083,6 +1086,23 @@ def deleteMessageOne(bot_url, chat_id, message_id):
             flag = True
     
     return flag
+
+
+def sendMessage(bot_url, chat_id, text):
+    tg_url = bot_url + "sendMessage"
+
+    headers = headers_tg
+
+    data = {
+        "chat_id": chat_id,
+        "text": text,
+    }
+
+    try:
+        response = requests.post(tg_url, json=data, headers=headers, timeout=15)
+        print(response.text)
+    except Exception as e:
+        print("sendMessageOne Exception: %s" % e)
     
     
 def sendMessageOne(bot_url, chat_id, text, reply_message_id=None, pin=False):
@@ -1920,6 +1940,137 @@ def checkHasDeposit(userId):
             print("checkDeposit error %s" % e)
 
     return flag
-    
-    
 
+# ====================================================
+
+
+def sendCompanyNotice(text, group_tg_id="-1002082702152", token=None):
+    if token is None:
+        token = "6807208161:AAETzptpM2lD6WROjqrlRJd61riNBONdAR4"
+
+    bot_url = "https://api.telegram.org/bot%s/sendMessage" % token
+
+    headers = headers_tg
+
+    data = {
+        "chat_id": group_tg_id,
+        "text": text,
+        "disable_notification": True,
+        "parse_mode": "HTML",
+    }
+
+    response = requests.post(bot_url, json=data, headers=headers, timeout=10)
+    if response is not None:
+        response_text = json.loads(response.text)
+        # print(response_text)
+
+
+def sendCompanyNoticeNew(text, group_tg_id="-1002082702152"):
+    # 公群内部
+    bot_url = "https://api.telegram.org/bot6807208161:AAETzptpM2lD6WROjqrlRJd61riNBONdAR4/sendMessage"
+
+    headers = headers_tg
+
+    data = {
+        "chat_id": group_tg_id,
+        "text": text,
+        "disable_notification": True,
+        "parse_mode": "HTML",
+    }
+
+    response = requests.post(bot_url, json=data, headers=headers, timeout=10)
+    if response is not None:
+        response_text = json.loads(response.text)
+        print(response_text)
+
+
+def sendCompanyNotice1(text, group_tg_id="-1002082702152"):
+    bot_url = "https://api.telegram.org/bot6807208161:AAETzptpM2lD6WROjqrlRJd61riNBONdAR4/sendMessage"
+    # group_tg_id = "-1002082702152"
+
+    headers = {
+        "Content-Type": "application/json",
+    }
+    data = {
+        "chat_id": group_tg_id,
+        "text": text,
+        "disable_notification": True,
+        "parse_mode": "HTML",
+    }
+    response = requests.post(bot_url, json=data, headers=headers, timeout=10)
+    if response is not None:
+        response_text = json.loads(response.text)
+        print(response_text)
+
+
+def getChatMembersCount(bot_url, group_tg_id):
+    tg_url = bot_url + "getChatMembersCount"
+
+    headers = headers_tg
+
+    data = {
+        "chat_id": group_tg_id,
+    }
+
+    response = None
+
+    try:
+        response = requests.post(tg_url, json=data, headers=headers, timeout=10)
+    except:
+        pass
+
+    if response is not None:
+        response_text = json.loads(response.text)
+        # print("%s %s" % (group_tg_id, response_text))
+
+        if "ok" in response_text and response_text["ok"] and "result" in response_text:
+            return int(response_text["result"])
+
+    return -1
+
+
+def sendYunwei(text, group_tg_id="-1002082702152"):
+    # 公群内部
+    bot_url = "https://api.telegram.org/bot6066726857:AAH91e4r-gLgnGmj055Kf1L76hR28Ds6FPo/sendMessage"
+
+    headers = headers_tg
+
+    data = {
+        "chat_id": group_tg_id,
+        "text": text,
+        "disable_notification": True,
+        "parse_mode": "HTML",
+    }
+
+    response = requests.post(bot_url, json=data, headers=headers, timeout=10)
+    if response is not None:
+        response_text = json.loads(response.text)
+        print(response_text)
+
+
+def sendGongqunZhuli(text, group_tg_id="-1002082702152"):
+    bot_url = "https://api.telegram.org/bot6976856630:AAF6Yaiml3yPCus_zTPJI5sOLi5CA-rSW-g/sendMessage"
+
+    headers = headers_tg
+
+    data = {
+        "chat_id": group_tg_id,
+        "text": text,
+        "disable_notification": True,
+        "parse_mode": "HTML",
+    }
+
+    response = requests.post(bot_url, json=data, headers=headers, timeout=10)
+
+    message_id = -1
+    if response is not None:
+        response_text = json.loads(response.text)
+
+        if "ok" in response_text:
+            if response_text["ok"]:
+                if "result" in response_text:
+                    result = response_text["result"]
+                    if "message_id" in result:
+                        message_id = result["message_id"]
+
+    return int(message_id)
