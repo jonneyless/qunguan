@@ -9,7 +9,7 @@ import assist
 import helpp
 
 bot_url = "https://api.telegram.org/bot5737113285:AAFeyv1VZnX48EYlV7uHODbeDeWsVjHw-0U/"
-notice_group_tg_id = "-1002289685653"
+notice_group_tg_id = "-1002434346233"
 
 
 def checkJz(item):

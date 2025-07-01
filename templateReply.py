@@ -163,7 +163,7 @@ def btn_zhuyi1():
             },
             {
                 "text": "仲裁原则",
-                "url": "https://t.me/hwdbzc66",
+                "url": "https://t.me/tdzc77",
             },
         ],
     ]
