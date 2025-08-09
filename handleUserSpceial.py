@@ -64,11 +64,11 @@ def get_text_new(title, welcome_info, welcome_info_append, business_detail_type,
     
     
 def get_btns(group_tg_id, flag=False):
-    jiaoyi = db.jiaoyi_one(group_tg_id)
-    
-    url = "https://t.me/hwtb673bot"
-    if jiaoyi is not None:
-        url = "https://t.me/%s" % jiaoyi["username"]
+    # jiaoyi = db.jiaoyi_one(group_tg_id)
+    #
+    # url = "https://t.me/hwtb673bot"
+    # if jiaoyi is not None:
+    #     url = "https://t.me/%s" % jiaoyi["username"]
     
     btns_temp = [
         [
@@ -89,12 +89,12 @@ def get_btns(group_tg_id, flag=False):
         ],
         [
             {
-                "text": "土豆供需",
-                "url": "https://t.me/hwdb3399",
+                "text": "一键收藏",
+                "url": "https://t.me/addlist/6G0r0bh-pp5hYzll",
             },
             {
                 "text": "土豆公群",
-                "url": "https://t.me/tdgq/156455",
+                "url": "https://t.me/TDzhaozu",
             },
         ],
     ]

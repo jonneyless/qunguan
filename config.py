@@ -57,6 +57,9 @@ svip_group_tg_id = -1002269548227
 boss_group_tg_id = -1001620186906
 boss_td_group_tg_id = -1002502141172
 ad_group_tg_id = -1001660660101
+td_vip_group_tg_id = -1002708576004
+td_vip_group_tg_id2 = -1001979955329
+td_svip_group_tg_id = -1002851218997
 
 qiuzhi_zhaopin_group_tg_id = -1001986586516
 

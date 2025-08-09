@@ -5,7 +5,6 @@ from retrying import retry
 import helpp
 from lib import db_redis
 
-
 headers_tg = {
     "Content-Type": "application/json",
 }
@@ -18,7 +17,7 @@ description_arr = [
     "Bad Request: message to delete not found",
     "Bad Request: chat not found",
     "Bad Request: group chat was upgraded to a supergroup chat",
-    
+
     "Bad Request: USER_ALREADY_PARTICIPANT"
 ]
 
@@ -30,51 +29,52 @@ declineChatJoinRequest_description_arr = [
     "Bad Request: chat not found"
 ]
 
+
 # ============================================================================================================================================
 
 def getDeleteMessagesRetry(result):
     flag = result[0]
     description = result[1]
-    
+
     if flag is None:
         print("getDeleteMessagesRetry: %s" % description)
         return True
     else:
         return False
-        
-        
+
+
 def deleteMessagesWrap(bot_url, chat_id, message_ids, debug=False):
     description = ""
-    
+
     try:
         return deleteMessages(bot_url, chat_id, message_ids, debug)
     except Exception as e:
         description = e
         print("deleteMessagesWrap Exception: %s" % e)
-    
+
     return None, description
-        
-        
+
+
 @retry(stop_max_attempt_number=1, retry_on_result=getDeleteMessagesRetry)
 def deleteMessages(bot_url, chat_id, message_ids, debug=False):
     tg_url = bot_url + "deleteMessages"
-    
+
     headers = headers_tg
-    
+
     data = {
         "chat_id": chat_id,
         "message_ids": json.dumps(message_ids),
     }
-    
+
     response = None
     try:
         response = requests.post(tg_url, json=data, headers=headers, timeout=15)
     except Exception as e:
         print("deleteMessages Exception: %s" % e)
-    
+
     if response is None:
         return None, "requests error"
-    
+
     flag = False
     description = ""
 
@@ -82,11 +82,11 @@ def deleteMessages(bot_url, chat_id, message_ids, debug=False):
         print("[debug] deleteMessages response: %s" % tg_url)
         if response is not None:
             print(response.json())
-    
+
     # flag = False 删除失败，不需要重试：信息已不存在
     # flag = True 删除成功，不需要重试
     # flag = None 删除失败，需要重试：tg异常，tg限制
-    
+
     if response is not None:
         response_text = json.loads(response.text)
         # print(response_text)
@@ -99,14 +99,14 @@ def deleteMessages(bot_url, chat_id, message_ids, debug=False):
                 description = ""
                 if "description" in response_text:
                     description = response_text["description"]
-                
+
                 if description in description_arr:
                     # 不用重试
                     flag = False
-                
+
                 if "error_code" in response_text:
                     error_code = str(response_text["error_code"])
-                    
+
                     if error_code == "429":
                         if "parameters" in response_text and "retry_after" in response_text["parameters"]:
                             retry_after = int(response_text["parameters"]["retry_after"])
@@ -120,67 +120,67 @@ def deleteMessages(bot_url, chat_id, message_ids, debug=False):
             # tg异常重试
             flag = None
             description = "tg error"
-    
+
     return flag, description
-    
+
 
 # ============================================================================================================================================
-    
+
 def getBanChatMemberRetry(result):
     flag = result[0]
     description = result[1]
-    
+
     if flag is None:
         print("getBanChatMemberRetry: %s" % description)
         return True
     else:
         return False
-        
-        
+
+
 def banChatMemberWrap(bot_url, chat_id, user_id):
     description = ""
-    
+
     try:
         return banChatMember(bot_url, chat_id, user_id)
     except Exception as e:
         description = e
         print("banChatMemberWrap Exception: %s" % e)
-    
+
     return None, description
-        
-        
+
+
 @retry(stop_max_attempt_number=1, retry_on_result=getBanChatMemberRetry)
 def banChatMember(bot_url, chat_id, user_id):
     tg_url = bot_url + "banChatMember"
-    
+
     headers = headers_tg
-    
+
     data = {
         "chat_id": chat_id,
         "user_id": user_id,
     }
-    
+
     response = None
     try:
         response = requests.post(tg_url, json=data, headers=headers, timeout=15)
     except Exception as e:
         print("banChatMember Exception: %s" % e)
-    
+
     if response is None:
         return None, "requests error"
-    
+
     flag = False
     description = ""
-    
+
     # flag = False 删除失败，不需要重试：信息已不存在
     # flag = True 删除成功，不需要重试
     # flag = None 删除失败，需要重试：tg异常，tg限制
-    
+
     if response is not None:
         response_text = json.loads(response.text)
         # print(response_text)
         print("kick: %s %s %s" % (chat_id, user_id, response_text))
-        
+
         if "ok" in response_text:
             if response_text["ok"]:
                 flag = True
@@ -188,14 +188,14 @@ def banChatMember(bot_url, chat_id, user_id):
                 description = ""
                 if "description" in response_text:
                     description = response_text["description"]
-                
+
                 if description in description_arr:
                     # 不用重试
                     flag = False
-                
+
                 if "error_code" in response_text:
                     error_code = str(response_text["error_code"])
-                    
+
                     if error_code == "429":
                         if "parameters" in response_text and "retry_after" in response_text["parameters"]:
                             retry_after = int(response_text["parameters"]["retry_after"])
@@ -209,68 +209,68 @@ def banChatMember(bot_url, chat_id, user_id):
             # tg异常重试
             flag = None
             description = "tg error"
-    
+
     return flag, description
-    
-    
+
+
 # ============================================================================================================================================
-    
+
 def getUnbanChatMemberRetry(result):
     flag = result[0]
     description = result[1]
-    
+
     if flag is None:
         print("getUnbanChatMemberRetry: %s" % description)
         return True
     else:
         return False
-        
-        
+
+
 def unbanChatMemberWrap(bot_url, chat_id, user_id):
     description = ""
-    
+
     try:
         return unbanChatMember(bot_url, chat_id, user_id)
     except Exception as e:
         description = e
         print("unbanChatMemberWrap Exception: %s" % e)
-    
+
     return None, description
-        
-        
+
+
 @retry(stop_max_attempt_number=1, retry_on_result=getUnbanChatMemberRetry)
 def unbanChatMember(bot_url, chat_id, user_id):
     tg_url = bot_url + "unbanChatMember"
-    
+
     headers = headers_tg
-    
+
     data = {
         "chat_id": chat_id,
         "user_id": user_id,
         "only_if_banned": True,
     }
-    
+
     response = None
     try:
         response = requests.post(tg_url, json=data, headers=headers, timeout=15)
     except Exception as e:
         print("unbanChatMember Exception: %s" % e)
-    
+
     if response is None:
         return None, "requests error"
-    
+
     flag = False
     description = ""
-    
+
     # flag = False 删除失败，不需要重试：信息已不存在
     # flag = True 删除成功，不需要重试
     # flag = None 删除失败，需要重试：tg异常，tg限制
-    
+
     if response is not None:
         response_text = json.loads(response.text)
         # print(response_text)
         print("unban: %s %s %s" % (chat_id, user_id, response_text))
-        
+
         if "ok" in response_text:
             if response_text["ok"]:
                 flag = True
@@ -278,14 +278,14 @@ def unbanChatMember(bot_url, chat_id, user_id):
                 description = ""
                 if "description" in response_text:
                     description = response_text["description"]
-                
+
                 if description in description_arr:
                     # 不用重试
                     flag = False
-                
+
                 if "error_code" in response_text:
                     error_code = str(response_text["error_code"])
-                    
+
                     if error_code == "429":
                         if "parameters" in response_text and "retry_after" in response_text["parameters"]:
                             retry_after = int(response_text["parameters"]["retry_after"])
@@ -299,68 +299,68 @@ def unbanChatMember(bot_url, chat_id, user_id):
             # tg异常重试
             flag = None
             description = "tg error"
-    
+
     return flag, description
-    
-    
+
+
 # ============================================================================================================================================
-    
+
 def getRestrictChatMemberRetry(result):
     flag = result[0]
     description = result[1]
-    
+
     if flag is None:
         print("getRestrictChatMemberRetry: %s" % description)
         return True
     else:
         return False
-        
-        
+
+
 def restrictChatMemberWrap(bot_url, chat_id, user_id, until_date=-1):
     description = ""
-    
+
     try:
         return restrictChatMember(bot_url, chat_id, user_id, until_date)
     except Exception as e:
         description = e
         print("restrictChatMemberWrap Exception: %s" % e)
-    
+
     return None, description
-        
-        
+
+
 @retry(stop_max_attempt_number=1, retry_on_result=getRestrictChatMemberRetry)
 def restrictChatMember(bot_url, chat_id, user_id, until_date=-1):
     tg_url = bot_url + "restrictChatMember"
-    
+
     headers = headers_tg
-    
+
     data = {
         "chat_id": chat_id,
         "user_id": user_id,
         "until_date": until_date,
     }
-    
+
     response = None
     try:
         response = requests.post(tg_url, json=data, headers=headers, timeout=15)
     except Exception as e:
         print("restrictChatMember Exception: %s" % e)
-    
+
     if response is None:
         return None, "requests error"
-    
+
     flag = False
     description = ""
-    
+
     # flag = False 删除失败，不需要重试：信息已不存在
     # flag = True 删除成功，不需要重试
     # flag = None 删除失败，需要重试：tg异常，tg限制
-    
+
     if response is not None:
         response_text = json.loads(response.text)
         # print(response_text)
         print("restrict %s %s %s" % (chat_id, user_id, response_text))
-        
+
         if "ok" in response_text:
             if response_text["ok"]:
                 flag = True
@@ -368,14 +368,14 @@ def restrictChatMember(bot_url, chat_id, user_id, until_date=-1):
                 description = ""
                 if "description" in response_text:
                     description = response_text["description"]
-                
+
                 if description in description_arr:
                     # 不用重试
                     flag = False
-                
+
                 if "error_code" in response_text:
                     error_code = str(response_text["error_code"])
-                    
+
                     if error_code == "429":
                         if "parameters" in response_text and "retry_after" in response_text["parameters"]:
                             retry_after = int(response_text["parameters"]["retry_after"])
@@ -389,41 +389,41 @@ def restrictChatMember(bot_url, chat_id, user_id, until_date=-1):
             # tg异常重试
             flag = None
             description = "tg error"
-    
+
     return flag, description
-    
-    
+
+
 # ============================================================================================================================================
-    
+
 def getCancelRestrictChatMemberRetry(result):
     flag = result[0]
     description = result[1]
-    
+
     if flag is None:
         print("getCancelRestrictChatMemberRetry: %s" % description)
         return True
     else:
         return False
-        
-        
+
+
 def cancelRestrictChatMemberWrap(bot_url, chat_id, user_id):
     description = ""
-    
+
     try:
         return cancelRestrictChatMember(bot_url, chat_id, user_id)
     except Exception as e:
         description = e
         print("cancelRestrictChatMemberWrap Exception: %s" % e)
-    
+
     return None, description
-        
-        
+
+
 @retry(stop_max_attempt_number=1, retry_on_result=getCancelRestrictChatMemberRetry)
 def cancelRestrictChatMember(bot_url, chat_id, user_id):
     tg_url = bot_url + "restrictChatMember"
-    
+
     headers = headers_tg
-    
+
     data = {
         "chat_id": chat_id,
         "user_id": user_id,
@@ -439,27 +439,27 @@ def cancelRestrictChatMember(bot_url, chat_id, user_id):
         },
         "until_date": -1,
     }
-    
+
     response = None
     try:
         response = requests.post(tg_url, json=data, headers=headers, timeout=15)
     except Exception as e:
         print("cancelRestrictChatMember Exception: %s" % e)
-    
+
     if response is None:
         return None, "requests error"
-    
+
     flag = False
     description = ""
-    
+
     # flag = False 删除失败，不需要重试：信息已不存在
     # flag = True 删除成功，不需要重试
     # flag = None 删除失败，需要重试：tg异常，tg限制
-    
+
     if response is not None:
         response_text = json.loads(response.text)
         print(response_text)
-        
+
         if "ok" in response_text:
             if response_text["ok"]:
                 flag = True
@@ -467,14 +467,14 @@ def cancelRestrictChatMember(bot_url, chat_id, user_id):
                 description = ""
                 if "description" in response_text:
                     description = response_text["description"]
-                
+
                 if description in description_arr:
                     # 不用重试
                     flag = False
-                
+
                 if "error_code" in response_text:
                     error_code = str(response_text["error_code"])
-                    
+
                     if error_code == "429":
                         if "parameters" in response_text and "retry_after" in response_text["parameters"]:
                             retry_after = int(response_text["parameters"]["retry_after"])
@@ -488,62 +488,62 @@ def cancelRestrictChatMember(bot_url, chat_id, user_id):
             # tg异常重试
             flag = None
             description = "tg error"
-    
+
     return flag, description
-    
-    
+
+
 # ============================================================================================================================================
 
 def approveChatJoinRequestRetry(result):
     flag = result[0]
     description = result[1]
-    
+
     if flag is None:
         print("approveChatJoinRequestRetry: %s" % description)
         return True
     else:
         return False
-        
-        
+
+
 def approveChatJoinRequestWrap(bot_url, chat_id, user_id):
     description = ""
-    
+
     try:
         return approveChatJoinRequest(bot_url, chat_id, user_id)
     except Exception as e:
         description = e
         print("approveChatJoinRequestWrap Exception: %s" % e)
-    
+
     return None, description
-        
-        
+
+
 @retry(stop_max_attempt_number=1, retry_on_result=approveChatJoinRequestRetry)
 def approveChatJoinRequest(bot_url, chat_id, user_id):
     tg_url = bot_url + "approveChatJoinRequest"
-    
+
     headers = headers_tg
-    
+
     data = {
         "chat_id": chat_id,
         "user_id": user_id,
     }
-    
+
     response = None
     try:
         response = requests.post(tg_url, json=data, headers=headers, timeout=15)
     except Exception as e:
         print("approveChatJoinRequest Exception: %s" % e)
-    
+
     if response is None:
         return None, "requests error"
-    
+
     flag = False
     description = ""
-    
+
     # flag = False 失败，不需要重试
     # flag = True 成功，不需要重试
     # flag = None 失败，需要重试：tg异常，tg限制
-    
+
     if response is not None:
         response_text = json.loads(response.text)
         # print(response_text)
@@ -556,14 +556,14 @@ def approveChatJoinRequest(bot_url, chat_id, user_id):
                 description = ""
                 if "description" in response_text:
                     description = response_text["description"]
-                
+
                 if description in description_arr:
                     # 不用重试
                     flag = False
-                
+
                 if "error_code" in response_text:
                     error_code = str(response_text["error_code"])
-                    
+
                     if error_code == "429":
                         if "parameters" in response_text and "retry_after" in response_text["parameters"]:
                             retry_after = int(response_text["parameters"]["retry_after"])
@@ -577,62 +577,62 @@ def approveChatJoinRequest(bot_url, chat_id, user_id):
             # tg异常重试
             flag = None
             description = "tg error"
-    
+
     return flag, description
-    
-    
+
+
 # ============================================================================================================================================
 
 def declineChatJoinRequestRetry(result):
     flag = result[0]
     description = result[1]
-    
+
     if flag is None:
         print("declineChatJoinRequestRetry: %s" % description)
         return True
     else:
         return False
-        
-        
+
+
 def declineChatJoinRequestWrap(bot_url, chat_id, user_id):
     description = ""
-    
+
     try:
         return declineChatJoinRequest(bot_url, chat_id, user_id)
     except Exception as e:
         description = e
         print("declineChatJoinRequestWrap Exception: %s" % e)
-    
+
     return None, description
-        
-        
+
+
 @retry(stop_max_attempt_number=1, retry_on_result=declineChatJoinRequestRetry)
 def declineChatJoinRequest(bot_url, chat_id, user_id):
     tg_url = bot_url + "declineChatJoinRequest"
-    
+
     headers = headers_tg
-    
+
     data = {
         "chat_id": chat_id,
         "user_id": user_id,
     }
-    
+
     response = None
     try:
         response = requests.post(tg_url, json=data, headers=headers, timeout=15)
     except Exception as e:
         print("declineChatJoinRequest Exception: %s" % e)
-    
+
     if response is None:
         return None, "requests error"
-    
+
     flag = False
     description = ""
-    
+
     # flag = False 失败，不需要重试
     # flag = True 成功，不需要重试
     # flag = None 失败，需要重试：tg异常，tg限制
-    
+
     if response is not None:
         response_text = json.loads(response.text)
         # print("declineChatJoinRequest %s %s %s" % (chat_id, user_id, response_text))
@@ -645,14 +645,14 @@ def declineChatJoinRequest(bot_url, chat_id, user_id):
 
                 if "description" in response_text:
                     description = response_text["description"]
-                
+
                 if description in declineChatJoinRequest_description_arr:
                     # 不用重试
                     flag = False
                 else:
                     if "error_code" in response_text:
                         error_code = str(response_text["error_code"])
-                        
+
                         if error_code == "429":
                             if "parameters" in response_text and "retry_after" in response_text["parameters"]:
                                 retry_after = int(response_text["parameters"]["retry_after"])
@@ -666,19 +666,19 @@ def declineChatJoinRequest(bot_url, chat_id, user_id):
             # tg异常重试
             flag = None
             description = "tg error"
-    
+
     return flag, description
-    
-    
+
+
 # ============================================================================================================================================
 # ============================================================================================================================================
 # 单个操作，不需要重试
 
 def remove_admin(bot_url, group_tg_id, user_tg_id):
     tg_url = bot_url + "promoteChatMember"
-    
+
     headers = headers_tg
-    
+
     data = {
         "chat_id": group_tg_id,
         "user_id": user_tg_id,
@@ -693,7 +693,7 @@ def remove_admin(bot_url, group_tg_id, user_tg_id):
         "can_invite_users": False,
         "can_pin_messages": False,
     }
-    
+
     flag = False
     response = None
     try:
@@ -705,15 +705,15 @@ def remove_admin(bot_url, group_tg_id, user_tg_id):
         response_text = json.loads(response.text)
         if "ok" in response_text and response_text["ok"]:
             flag = True
-    
+
     return flag
-        
+
 
 def promote_empty_admin(bot_url, group_tg_id, user_tg_id):
     tg_url = bot_url + "promoteChatMember"
-    
+
     headers = headers_tg
-    
+
     data = {
         "chat_id": group_tg_id,
         "user_id": user_tg_id,
@@ -746,15 +746,15 @@ def promote_empty_admin(bot_url, group_tg_id, user_tg_id):
         response_text = json.loads(response.text)
         if "ok" in response_text and response_text["ok"]:
             flag = True
-    
+
     return flag
-    
+
 
 def recover_admin(bot_url, group_tg_id, user_tg_id):
     tg_url = bot_url + "promoteChatMember"
-    
+
     headers = headers_tg
-    
+
     data = {
         "chat_id": group_tg_id,
         "user_id": user_tg_id,
@@ -783,10 +783,10 @@ def recover_admin(bot_url, group_tg_id, user_tg_id):
         response_text = json.loads(response.text)
         if "ok" in response_text and response_text["ok"]:
             flag = True
-    
+
     return flag
-    
-    
+
+
 def recover_admin_new(bot_url, group_tg_id, user_tg_id, level=None):
     tg_url = bot_url + "promoteChatMember"
 
@@ -838,13 +838,11 @@ def recover_admin_new(bot_url, group_tg_id, user_tg_id, level=None):
     return flag
 
 
-
-
 def setChatPermissions(bot_url, group_tg_id, send=True):
     tg_url = bot_url + "setChatPermissions"
-    
+
     headers = headers_tg
-    
+
     permissions = {
         "can_send_messages": send,
         "can_send_audios": False,
@@ -878,21 +876,21 @@ def setChatPermissions(bot_url, group_tg_id, send=True):
         response_text = json.loads(response.text)
         if "ok" in response_text and response_text["ok"]:
             flag = True
-    
+
     return flag
-        
-        
+
+
 def set_admin_title(bot_url, chat_id, user_id, title):
     tg_url = bot_url + "setChatAdministratorCustomTitle"
-    
+
     headers = headers_tg
-    
+
     data = {
         "chat_id": chat_id,
         "user_id": user_id,
         "custom_title": title
     }
-    
+
     flag = False
     response = None
     try:
@@ -904,15 +902,15 @@ def set_admin_title(bot_url, chat_id, user_id, title):
         response_text = json.loads(response.text)
         if "ok" in response_text and response_text["ok"]:
             flag = True
-    
+
     return flag
-    
-    
+
+
 def promote_admin(bot_url, chat_id, user_id, short=True):
     tg_url = bot_url + "promoteChatMember"
-    
+
     headers = headers_tg
-    
+
     data = {
         "chat_id": chat_id,
         "user_id": user_id,
@@ -925,10 +923,10 @@ def promote_admin(bot_url, chat_id, user_id, short=True):
         "can_restrict_members": False,
         "can_promote_members": False,
         "can_change_info": False,
-        
+
         "can_invite_users": True,
         "can_pin_messages": True,
-        
+
         "can_manage_topics": False,
     }
     if not short:
@@ -961,21 +959,21 @@ def promote_admin(bot_url, chat_id, user_id, short=True):
 
     if response is not None:
         response_text = json.loads(response.text)
-        
+
         if int(chat_id) == -1002164705111:
             print(response_text)
-        
+
         if "ok" in response_text and response_text["ok"]:
             flag = True
-    
+
     return flag
-    
-    
+
+
 def promote_admin4(bot_url, chat_id, user_id):
     tg_url = bot_url + "promoteChatMember"
-    
+
     headers = headers_tg
-    
+
     data = {
         "chat_id": chat_id,
         "user_id": user_id,
@@ -983,19 +981,19 @@ def promote_admin4(bot_url, chat_id, user_id):
         "can_manage_chat": False,
         "can_post_messages": False,
         "can_edit_messages": False,
-        
+
         "can_delete_messages": True,
-        
+
         "can_manage_voice_chats": False,
-        
+
         "can_restrict_members": True,
-        
+
         "can_promote_members": False,
         "can_change_info": False,
-        
+
         "can_invite_users": True,
         "can_pin_messages": True,
-        
+
         "can_manage_topics": False,
     }
 
@@ -1014,19 +1012,19 @@ def promote_admin4(bot_url, chat_id, user_id):
 
         if "ok" in response_text and response_text["ok"]:
             flag = True
-    
+
     return flag
-    
-    
+
+
 def game_promote_admin(bot_url, chat_id, user_id, short=False):
     tg_url = bot_url + "promoteChatMember"
-    
+
     headers = headers_tg
-    
+
     data = {
         "chat_id": chat_id,
         "user_id": user_id,
-        
+
         "is_anonymous": False,
         "can_manage_chat": False,
         "can_promote_members": False,
@@ -1037,7 +1035,7 @@ def game_promote_admin(bot_url, chat_id, user_id, short=False):
         "can_post_messages": False,
         "can_edit_messages": False,
         "can_manage_topics": False,
-        
+
         "can_invite_users": True,
         "can_delete_messages": True,
         "can_pin_messages": True,
@@ -1046,7 +1044,7 @@ def game_promote_admin(bot_url, chat_id, user_id, short=False):
     }
     if short:
         data["can_manage_video_chats"] = False
-    
+
     flag = False
     response = None
     try:
@@ -1056,18 +1054,18 @@ def game_promote_admin(bot_url, chat_id, user_id, short=False):
 
     if response is not None:
         response_text = json.loads(response.text)
-        
+
         if "ok" in response_text and response_text["ok"]:
             flag = True
-    
+
     return flag
-    
-    
+
+
 def deleteMessageOne(bot_url, chat_id, message_id):
     tg_url = bot_url + "deleteMessage"
-    
+
     headers = headers_tg
-    
+
     data = {
         "chat_id": chat_id,
         "message_id": message_id,
@@ -1084,7 +1082,7 @@ def deleteMessageOne(bot_url, chat_id, message_id):
         response_text = json.loads(response.text)
         if "ok" in response_text and response_text["ok"]:
             flag = True
-    
+
     return flag
 
 
@@ -1103,13 +1101,32 @@ def sendMessage(bot_url, chat_id, text):
         print(response.text)
     except Exception as e:
         print("sendMessageOne Exception: %s" % e)
-    
-    
+
+
+def sendPhoto(bot_url, chat_id, photo, caption):
+    tg_url = bot_url + "sendPhoto"
+
+    data = {
+        "chat_id": chat_id,
+        "caption": caption,
+    }
+
+    files = {
+        "photo": open(photo, "rb")
+    }
+
+    try:
+        response = requests.post(tg_url, data=data, files=files, timeout=15)
+        print(response.text)
+    except Exception as e:
+        print("sendMessageOne Exception: %s" % e)
+
+
 def sendMessageOne(bot_url, chat_id, text, reply_message_id=None, pin=False):
     tg_url = bot_url + "sendMessage"
-    
+
     headers = headers_tg
-    
+
     data = {
         "chat_id": chat_id,
         "text": text,
@@ -1119,7 +1136,7 @@ def sendMessageOne(bot_url, chat_id, text, reply_message_id=None, pin=False):
             "is_disabled": True
         }
     }
-    
+
     if reply_message_id is not None:
         data["reply_parameters"] = {
             "message_id": reply_message_id
@@ -1134,22 +1151,22 @@ def sendMessageOne(bot_url, chat_id, text, reply_message_id=None, pin=False):
 
     if response is not None:
         response_text = json.loads(response.text)
-        
+
         if "ok" in response_text and response_text["ok"]:
             if "result" in response_text:
                 message_id = response_text["result"]["message_id"]
-                
+
                 if pin:
                     pinChatMessage(bot_url, chat_id, message_id)
-                
+
     return message_id
 
 
 def sendMessageOneWithBtn(bot_url, chat_id, text, btns):
     tg_url = bot_url + "sendMessage"
-    
+
     headers = headers_tg
-    
+
     data = {
         "chat_id": chat_id,
         "text": text,
@@ -1159,7 +1176,7 @@ def sendMessageOneWithBtn(bot_url, chat_id, text, btns):
             "is_disabled": True
         }
     }
-    
+
     if btns is not None:
         data["reply_markup"] = btns
 
@@ -1172,19 +1189,19 @@ def sendMessageOneWithBtn(bot_url, chat_id, text, btns):
 
     if response is not None:
         response_text = json.loads(response.text)
-        
+
         if "ok" in response_text and response_text["ok"]:
             if "result" in response_text:
                 message_id = response_text["result"]["message_id"]
-    
+
     return message_id
-    
-    
+
+
 def setChatTitle(bot_url, chat_id, title):
     tg_url = bot_url + "setChatTitle"
-    
+
     headers = headers_tg
-    
+
     data = {
         "chat_id": chat_id,
         "title": title,
@@ -1201,7 +1218,7 @@ def setChatTitle(bot_url, chat_id, title):
         response_text = json.loads(response.text)
         if "ok" in response_text and response_text["ok"]:
             flag = True
-    
+
     return flag
 
 
@@ -1218,13 +1235,13 @@ def deleteChatPhoto(bot_url, chat_id):
         requests.post(tg_url, json=data, headers=headers, timeout=15)
     except Exception as e:
         print("deleteChatPhoto Exception: %s" % e)
-    
-    
+
+
 def pinChatMessage(bot_url, chat_id, message_id):
     tg_url = bot_url + "pinChatMessage"
-    
+
     headers = headers_tg
-    
+
     data = {
         "chat_id": chat_id,
         "message_id": message_id,
@@ -1241,15 +1258,15 @@ def pinChatMessage(bot_url, chat_id, message_id):
         response_text = json.loads(response.text)
         if "ok" in response_text and response_text["ok"]:
             flag = True
-    
+
     return flag
-    
-    
+
+
 def unpinChatMessage(bot_url, chat_id, message_id):
     tg_url = bot_url + "unpinChatMessage"
-    
+
     headers = headers_tg
-    
+
     data = {
         "chat_id": chat_id,
         "message_id": message_id,
@@ -1264,20 +1281,20 @@ def unpinChatMessage(bot_url, chat_id, message_id):
 
     if response is not None:
         response_text = json.loads(response.text)
-        
+
         print("unpinChatMessage %s %s %s" % (chat_id, message_id, response_text))
-        
+
         if "ok" in response_text and response_text["ok"]:
             flag = True
-    
+
     return flag
-    
-    
+
+
 def setChatDescription(bot_url, chat_id, description):
     tg_url = bot_url + "setChatDescription"
-    
+
     headers = headers_tg
-    
+
     data = {
         "chat_id": chat_id,
         "description": description,
@@ -1294,15 +1311,15 @@ def setChatDescription(bot_url, chat_id, description):
         response_text = json.loads(response.text)
         if "ok" in response_text and response_text["ok"]:
             flag = True
-    
+
     return flag
-    
-    
+
+
 def unpinAllChatMessages(bot_url, chat_id):
     tg_url = bot_url + "unpinAllChatMessages"
-    
+
     headers = headers_tg
-    
+
     data = {
         "chat_id": chat_id,
     }
@@ -1318,7 +1335,7 @@ def unpinAllChatMessages(bot_url, chat_id):
         response_text = json.loads(response.text)
         if "ok" in response_text and response_text["ok"]:
             flag = True
-    
+
     return flag
 
 
@@ -1349,13 +1366,13 @@ def getChatInfo(bot_url, chat_id):
                 return None
 
     return None
-    
-    
+
+
 def getChat(bot_url, chat_id):
     tg_url = bot_url + "getChat"
-    
+
     headers = headers_tg
-    
+
     data = {
         "chat_id": chat_id,
     }
@@ -1374,15 +1391,15 @@ def getChat(bot_url, chat_id):
                 result = response_text["result"]
                 if "title" in result:
                     flag = True
-                    
+
     return flag
-    
-    
+
+
 def getChatNew(bot_url, chat_id):
     tg_url = bot_url + "getChat"
-    
+
     headers = headers_tg
-    
+
     data = {
         "chat_id": chat_id,
     }
@@ -1395,17 +1412,17 @@ def getChatNew(bot_url, chat_id):
 
     if response is not None:
         response_text = json.loads(response.text)
-        
+
         return response_text
-        
+
     return None
-        
-        
+
+
 def getBio(bot_url, chat_id):
     tg_url = bot_url + "getChat"
-    
+
     headers = headers_tg
-    
+
     data = {
         "chat_id": chat_id,
     }
@@ -1420,36 +1437,36 @@ def getBio(bot_url, chat_id):
         response_text = json.loads(response.text)
         if "ok" in response_text and response_text["ok"] and "bio" in response_text["result"]:
             return response_text["result"]["bio"]
-    
+
     return ""
-            
-            
+
+
 def send_and_delete_last(bot_url, chat_id, text, key_short="mm", reply_message_id=None):
     m_id = sendMessageOne(bot_url, chat_id, text, reply_message_id)
-    
+
     last_m_id = db_redis.last_message_id_get(chat_id, key_short)
     if last_m_id is not None:
         deleteMessageOne(bot_url, chat_id, last_m_id)
-    
+
     if m_id is not None and int(m_id) > 0:
         db_redis.last_message_id_set(chat_id, m_id, key_short)
-        
+
     return m_id
 
 
 def send_btn_and_delete_last(bot_url, chat_id, text, btns, key_short="mmb"):
     m_id = sendMessageOneWithBtn(bot_url, chat_id, text, btns)
-    
+
     last_m_id = db_redis.last_message_id_get(chat_id, key_short)
     if last_m_id is not None:
         deleteMessageOne(bot_url, chat_id, last_m_id)
-    
+
     if m_id is not None and int(m_id) > 0:
         db_redis.last_message_id_set(chat_id, m_id, key_short)
-        
+
     return m_id
-        
-        
+
+
 def promote_admin_title(bot_url, chat_id, user_id, title):
     flag = False
     result_admin = promote_admin(bot_url, chat_id, user_id, True)
@@ -1457,7 +1474,7 @@ def promote_admin_title(bot_url, chat_id, user_id, title):
         result_admin_title = set_admin_title(bot_url, chat_id, user_id, title)
         if result_admin_title:
             flag = True
-    
+
     return flag
 
 
@@ -1471,96 +1488,96 @@ def game_promote_admin_title(bot_url, chat_id, user_id, title, short=True):
                 flag = True
         else:
             flag = True
-    
+
     return flag
-    
-    
+
+
 # ============================================================================================================================================
 # ============================================================================================================================================
 
 
 def checkJzHaveData(group_tg_id, start_at, end_at):
     tg_url = "http://jz.admin.com:8680/api/cal/haveData"
-    
+
     headers = headers_tg
-    
+
     data = {
         "key": "huionedb",
         "group_tg_id": group_tg_id,
         "start_at": start_at,
         "end_at": end_at,
     }
-    
+
     status = 0
-    
+
     response = requests.post(tg_url, json=data, headers=headers, timeout=30)
     if response is not None:
         response_text = json.loads(response.text)
 
         if ("message" in response_text) and response_text["message"] == "ok":
             status = response_text["data"]["status"]
-            
+
             print("checkJzHaveData %s %s" % (group_tg_id, status))
-            
+
     return int(status)
-    
-    
+
+
 def removeNotOfficialAdmin(group_tg_id):
     # tg_url = "http://api.jz.db:9690/api/removeNotOfficialAdmin"
     tg_url = "http://jz.admin.com:8680/api/removeNotOfficialAdmin"
-    
+
     headers = headers_tg
-    
+
     data = {
         "key": "huionedb",
         "group_tg_id": group_tg_id,
     }
-    
+
     flag = False
-    
+
     response = requests.post(tg_url, json=data, headers=headers, timeout=30)
     if response is not None:
         response_text = json.loads(response.text)
         if ("message" in response_text) and response_text["message"] == "success":
             flag = True
-            
+
     return flag
-    
-    
+
+
 def getChatMemberIn(base_url, chat_id, user_id):
     tg_url = base_url + "getChatMember"
-    
+
     headers = headers_tg
-    
+
     data = {
         "chat_id": chat_id,
         "user_id": user_id,
     }
-    
+
     response = None
-    
+
     try:
         response = requests.post(tg_url, json=data, headers=headers, timeout=10)
     except:
         pass
-    
+
     flag = False
     description = ""
     if response is not None:
         response_text = json.loads(response.text)
-        chat_id_hwgq = -1001624139937 # hwgq
-        chat_id_gongqiu = -1001082308171 # gongqiu
-        chat_id_kefu = -1001015370323 # kefu
-        
+        chat_id_hwgq = -1001624139937  # hwgq
+        chat_id_gongqiu = -1001082308171  # gongqiu
+        chat_id_kefu = -1001015370323  # kefu
+
         chat_id = int(chat_id)
-        
+
         if chat_id == chat_id_hwgq:
             chat_id = "hwgq"
         elif chat_id == chat_id_gongqiu:
             chat_id = "gongqiu"
         elif chat_id == chat_id_kefu:
-            chat_id = "kefu" 
-        
+            chat_id = "kefu"
+
         print("getChatMember %s %s %s" % (chat_id, user_id, response_text))
 
         if "ok" in response_text:
@@ -1573,49 +1590,49 @@ def getChatMemberIn(base_url, chat_id, user_id):
                             flag = True
             else:
                 flag = False
-                
+
                 if "description" in response_text:
                     description = response_text["description"]
 
     return flag, description
-    
+
 
 def getChatMemberInNew(base_url, chat_id, user_id):
     tg_url = base_url + "getChatMember"
-    
+
     headers = headers_tg
-    
+
     data = {
         "chat_id": chat_id,
         "user_id": user_id,
     }
-    
+
     response = None
-    
+
     try:
         response = requests.post(tg_url, json=data, headers=headers, timeout=10)
     except:
         pass
-    
+
     flag = False
     ok = 2
     description = ""
     if response is not None:
         response_text = json.loads(response.text)
-        chat_id_hwgq = -1001624139937 # hwgq
-        chat_id_gongqiu = -1001082308171 # gongqiu
-        chat_id_kefu = -1001015370323 # kefu
-        
+        chat_id_hwgq = -1001624139937  # hwgq
+        chat_id_gongqiu = -1001082308171  # gongqiu
+        chat_id_kefu = -1001015370323  # kefu
+
         chat_id = int(chat_id)
-        
+
         if chat_id == chat_id_hwgq:
             chat_id = "hwgq"
         elif chat_id == chat_id_gongqiu:
             chat_id = "gongqiu"
         elif chat_id == chat_id_kefu:
-            chat_id = "kefu" 
-        
-        # print("getChatMember %s %s %s" % (chat_id, user_id, response_text))
+            chat_id = "kefu"
+
+            # print("getChatMember %s %s %s" % (chat_id, user_id, response_text))
 
         if "ok" in response_text:
             if response_text["ok"]:
@@ -1630,35 +1647,34 @@ def getChatMemberInNew(base_url, chat_id, user_id):
                             ok = 1
             else:
                 flag = False
-                
+
                 if "description" in response_text:
                     description = response_text["description"]
-                    
+
                     if description == "Bad Request: user not found" or description == "Bad Request: member not found":
                         flag = False
                         ok = 1
-                    
 
     return flag, description, ok
-    
+
 
 def getChatMemberAdmin(base_url, chat_id, user_id):
     tg_url = base_url + "getChatMember"
-    
+
     headers = headers_tg
-    
+
     data = {
         "chat_id": chat_id,
         "user_id": user_id,
     }
-    
+
     response = None
-    
+
     try:
         response = requests.post(tg_url, json=data, headers=headers, timeout=10)
     except:
         pass
-    
+
     flag = False
     flag_in = False
     if response is not None:
@@ -1676,14 +1692,13 @@ def getChatMemberAdmin(base_url, chat_id, user_id):
                         elif status == "member":
                             flag = False
                             flag_in = True
-    
+
     return flag, flag_in
-                        
-        
-        
+
+
 def sendAlert(base_url, chat_id, user_id, callback_query_id, text):
     tg_url = base_url + "answerCallbackQuery"
-    
+
     headers = headers_tg
 
     data = {
@@ -1691,27 +1706,27 @@ def sendAlert(base_url, chat_id, user_id, callback_query_id, text):
         "text": text,
         "show_alert": True,
     }
-    
+
     response = None
-    
+
     try:
         response = requests.post(tg_url, json=data, headers=headers, timeout=10)
     except:
         pass
-    
+
     if response is not None:
         response_text = json.loads(response.text)
-        
+
         print("sendAlert %s %s %s" % (chat_id, user_id, response_text))
-        
+
 
 def notice_admin(data):
     bot_url = "http://welcome.huionedanbao.com:8639/api/zlnotice"
-    
+
     headers = {
         "Content-Type": "application/json",
     }
-    
+
     data["key"] = "gongqunAssist"
 
     result = None
@@ -1733,7 +1748,7 @@ def setChatPhotoRequestRetry(result):
         return True
     else:
         return False
-        
+
 
 @retry(stop_max_attempt_number=3, retry_on_result=setChatPhotoRequestRetry)
 def setChatPhotoRequest(bot_url, chat_id, photoPath):
@@ -1823,7 +1838,7 @@ def getFile(bot_url, fileId):
 
 def sendPhotoOne(bot_url, chat_id, photo, caption=None, btns=None):
     tg_url = bot_url + "sendPhoto"
-    
+
     headers = headers_tg
 
     data = {
@@ -1852,11 +1867,11 @@ def sendPhotoOne(bot_url, chat_id, photo, caption=None, btns=None):
                 message_id = response_text["result"]["message_id"]
 
     return message_id
-    
-    
+
+
 def sendVideoOne(bot_url, chat_id, video, caption=None, btns=None):
     tg_url = bot_url + "sendVideo"
-    
+
     # print(video)
 
     headers = headers_tg
@@ -1886,7 +1901,7 @@ def sendVideoOne(bot_url, chat_id, video, caption=None, btns=None):
                 message_id = response_text["result"]["message_id"]
 
     return message_id
-    
+
 
 def transferGroup(srcGroupId, dstGroupId):
     tg_url = "http://jz.yu444.com/api/transfer"
@@ -1915,7 +1930,7 @@ def transferGroup(srcGroupId, dstGroupId):
 
 def checkHasDeposit(userId):
     flag = False
-    
+
     tg_url = "http://www.yajin.com:8089/api/history"
 
     headers = {
@@ -1929,17 +1944,18 @@ def checkHasDeposit(userId):
     if response is not None:
         try:
             data = response.json()
-            
+
             if "msg" in data and data["msg"] == "success":
                 data1 = data["data"]
-                
+
                 if "money" in data1 and int(data1["money"]) > 0:
                     flag = True
-                    
+
         except Exception as e:
             print("checkDeposit error %s" % e)
 
     return flag
+
 
 # ====================================================
 

@@ -234,7 +234,7 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, created_at_timestamp,
             [
                 {
                     "text": "土豆公群",
-                    "url": "https://t.me/tdgq/156455",
+                    "url": "https://t.me/TDzhaozu",
                 },
                 {
                     "text": "联系客服",

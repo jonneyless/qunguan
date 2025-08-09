@@ -134,7 +134,7 @@ def group_id_one(group_tg_id):
     else:
         opm = OPMysql()
 
-        sql = "select id, flag, business_detail_type, url from groups where chat_id = '%s' and status_in = 1 and (flag = 2 or flag = 4)" % group_tg_id
+        sql = "select id, title, flag, business_detail_type, url from `groups` where chat_id = '%s' and status_in = 1 and (flag = 2 or flag = 4)" % group_tg_id
 
         result = opm.op_select_one(sql)
 
@@ -168,7 +168,7 @@ def group_set_open_status(group, open_status=1):
     
     opm = OPMysql()
 
-    sql = "update groups set open_status = '%s', search_sort = %s where id = %s" % (open_status, search_sort, data_id)
+    sql = "update `groups` set open_status = '%s', search_sort = %s where id = %s" % (open_status, search_sort, data_id)
 
     result = opm.op_update(sql)
 
@@ -180,7 +180,7 @@ def group_set_open_status(group, open_status=1):
 def group_set_welcome_info(data_id, welcome_info):
     opm = OPMysql()
 
-    sql = "update groups set welcome_info = '%s', welcome_status = 1 where id = %s" % (welcome_info, data_id)
+    sql = "update `groups` set welcome_info = '%s', welcome_status = 1 where id = %s" % (welcome_info, data_id)
 
     result = opm.op_update(sql)
 
@@ -192,7 +192,7 @@ def group_set_welcome_info(data_id, welcome_info):
 def group_close_welcome_info(data_id):
     opm = OPMysql()
 
-    sql = "update groups set welcome_status = 2 where id = %s" % data_id
+    sql = "update `groups` set welcome_status = 2 where id = %s" % data_id
 
     result = opm.op_update(sql)
 
@@ -204,7 +204,7 @@ def group_close_welcome_info(data_id):
 def group_danbao_init(group_tg_id):
     opm = OPMysql()
 
-    sql = "update groups set business_detail_type = 1, is_yinliu = 2 where chat_id = '%s'" % group_tg_id
+    sql = "update `groups` set business_detail_type = 1, is_yinliu = 2 where chat_id = '%s'" % group_tg_id
     # print(sql)
 
     result = opm.op_update(sql)
@@ -217,7 +217,7 @@ def group_danbao_init(group_tg_id):
 def group_danbao_open(group_tg_id):
     opm = OPMysql()
 
-    sql = "update groups set opening_at = '%s' where chat_id = '%s'" % (get_current_time(), group_tg_id)
+    sql = "update `groups` set opening_at = '%s' where chat_id = '%s'" % (get_current_time(), group_tg_id)
     # print(sql)
 
     result = opm.op_update(sql)
@@ -1801,7 +1801,7 @@ def copy_group_trade_data(old_group_tg_id, new_group_tg_id):
 def groups_get1000(max_id=-1):
     opm = OPMysql()
 
-    sql = "select id, chat_id, title, business_detail_type from groups where flag = 2 and status_in = 1 and title like '%%已押%%' and id > %s order by id asc limit 1000" % max_id
+    sql = "select id, chat_id, title, business_detail_type from `groups` where flag = 2 and status_in = 1 and title like '%%已押%%' and id > %s order by id asc limit 1000" % max_id
     
     print(sql)
 
@@ -1815,7 +1815,7 @@ def groups_get1000(max_id=-1):
 def groups_get23():
     opm = OPMysql()
 
-    sql = "select id, chat_id, title, business_detail_type from groups where flag = 2 and status_in = 1 and yajin_all > 0 and (group_num = 2 or group_num = 3)"
+    sql = "select id, chat_id, title, business_detail_type from `groups` where flag = 2 and status_in = 1 and yajin_all > 0 and (group_num = 2 or group_num = 3)"
     
     print(sql)
 
@@ -2193,7 +2193,7 @@ def groupTransfer(group_tg_id, srcGroup, groupNum):
 
     opm = OPMysql()
 
-    sql = "update groups set %s where chat_id = %s" % (', '.join(data), group_tg_id)
+    sql = "update `groups` set %s where chat_id = %s" % (', '.join(data), group_tg_id)
 
     result = opm.op_update(sql)
 
@@ -2241,7 +2241,7 @@ def updateGroupLink(group_id, link):
 def group_update_title(data_id, title):
     opm = OPMysql()
 
-    sql = "update groups set title = '%s' where id = %s" % (title, data_id)
+    sql = "update `groups` set title = '%s' where id = %s" % (title, data_id)
 
     print(sql)
 
@@ -2259,7 +2259,7 @@ def group_update_title(data_id, title):
 def group_update_description(data_id, description):
     opm = OPMysql()
 
-    sql = "update groups set description = '%s' where id = %s" % (description, data_id)
+    sql = "update `groups` set description = '%s' where id = %s" % (description, data_id)
 
     print(sql)
 
@@ -2277,7 +2277,7 @@ def group_update_description(data_id, description):
 def group_update_num(data_id, num):
     opm = OPMysql()
 
-    sql = "update groups set num = %s where id = %s" % (num, data_id)
+    sql = "update `groups` set num = %s where id = %s" % (num, data_id)
 
     print(sql)
 
@@ -2295,7 +2295,7 @@ def group_update_num(data_id, num):
 def group_update_username(data_id, username):
     opm = OPMysql()
 
-    sql = "update groups set username = '%s' where id = %s" % (username, data_id)
+    sql = "update `groups` set username = '%s' where id = %s" % (username, data_id)
 
     print(sql)
 
@@ -2313,7 +2313,7 @@ def group_update_username(data_id, username):
 def group_update_has_hidden_members(data_id, has_hidden_members):
     opm = OPMysql()
 
-    sql = "update groups set has_hidden_members = %s where id = %s" % (has_hidden_members, data_id)
+    sql = "update `groups` set has_hidden_members = %s where id = %s" % (has_hidden_members, data_id)
 
     print(sql)
 

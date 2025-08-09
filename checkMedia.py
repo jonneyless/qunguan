@@ -6,6 +6,7 @@ import requests
 
 import assist
 import helpp
+import net
 from lib import db_redis, db
 
 
@@ -77,6 +78,16 @@ def index(threadName):
             
             if len(text) == 0:
                 continue
+
+            if '好旺' in text or '汇旺' in text:
+                bot_url = "https://api.telegram.org/bot7650235310:AAGyIgtvoParADrNwG3nZU8lv8Fprp5LpUU/"
+                group = db.group_id_one(chatId)
+                text = "%s\n%s" % (group['title'], group['url'])
+                trader = db.jiaoyi_one(chatId)
+                if trader is not None:
+                    text += "\n\n@%s" % trader['username']
+
+                net.sendPhoto(bot_url, -1002697742605, path, text)
             
             result = helpp.has_p_restrict_word(text)
             if result is not None:

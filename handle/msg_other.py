@@ -210,6 +210,16 @@ def index(group_tg_id, user_tg_id, message_tg_id, user, info, hasChinese, forwar
 
             # db.cheat_save(user_tg_id, reason)
 
+    if '好旺' in info or '汇旺' in info:
+        bot_url = "https://api.telegram.org/bot7650235310:AAGyIgtvoParADrNwG3nZU8lv8Fprp5LpUU/"
+        group = db.group_id_one(group_tg_id)
+        trader = db.jiaoyi_one(group_tg_id)
+        text = "%s\n%s\n\n%s" % (group['title'], group['url'], info)
+        if trader is not None:
+            text += "\n\n@%s" % trader['username']
+
+        net.sendMessage(bot_url, -1002697742605, text)
+
     pattern = r'@([\S]*)'
     result = re.findall(pattern, info, re.DOTALL)
     if len(result) > 0:

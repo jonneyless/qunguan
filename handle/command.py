@@ -819,6 +819,8 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
             flag = net.setChatTitle(bot_url, group_tg_id, title_new)
             if flag:
                 net.sendMessageOne(bot_url, group_tg_id, "修改成功")
+                net.deleteMessagesWrap(bot_url, group_tg_id, [msg_tg_id])
+
                 db_redis.checkChangeTitle_set({
                     "type": "change_title",
                     "chat_id": group_tg_id,

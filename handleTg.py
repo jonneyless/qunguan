@@ -7,7 +7,7 @@ import net
 import helpp
 import math
 from assist import get_current_time
-from config import vip_group_tg_id, svip_group_tg_id, boss_group_tg_id, ad_group_tg_id, boss_td_group_tg_id, threadNumMaps
+from config import vip_group_tg_id, svip_group_tg_id, boss_group_tg_id, ad_group_tg_id, boss_td_group_tg_id, threadNumMaps, td_vip_group_tg_id, td_svip_group_tg_id, td_vip_group_tg_id2
 
 thread_num = threadNumMaps['tg']
 
@@ -88,7 +88,16 @@ class MyThread(threading.Thread):
 
                     continue
                 
-                if group_tg_id == vip_group_tg_id or group_tg_id == svip_group_tg_id or group_tg_id == boss_group_tg_id or group_tg_id == ad_group_tg_id or group_tg_id == boss_td_group_tg_id:
+                if (
+                    group_tg_id == vip_group_tg_id or
+                    group_tg_id == svip_group_tg_id or
+                    group_tg_id == td_vip_group_tg_id or
+                    group_tg_id == td_vip_group_tg_id2 or
+                    group_tg_id == td_svip_group_tg_id or
+                    group_tg_id == boss_group_tg_id or
+                    group_tg_id == boss_td_group_tg_id or
+                    group_tg_id == ad_group_tg_id
+                ):
                     # print("vip_group_tg_id don't ope")
                     continue
                 

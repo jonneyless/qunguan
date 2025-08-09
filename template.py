@@ -126,7 +126,7 @@ def btn_group_close(group_tg_id):
             },
             {
                 "text": "土豆公群",
-                "url": "https://t.me/tdgq/156455",
+                "url": "https://t.me/TDzhaozu",
             },
         ],
     ]

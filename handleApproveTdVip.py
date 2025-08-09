@@ -31,7 +31,7 @@ class MyThread(threading.Thread):
                     bot_tg_id = int(item["bot_tg_id"])
 
                 flag = False
-                if group_tg_id in [-1002665751021, -1002870801553, -1002708576004]:
+                if group_tg_id in [-1002665751021, -1002870801553, -1002708576004, -1002854347686]:
                     # -1002665751021 新群老板群
                     # -1002870801553 新好旺VIP交流群
                     # -1002708576004 土豆VIP交流群
@@ -78,8 +78,11 @@ class MyThread(threading.Thread):
                     print("%s %s" % (user_tg_id, flag))
 
                 if flag:
-                    if bot_tg_id is not None and bot_tg_id == 7808038529:
-                        bot_url = "https://api.telegram.org/bot7808038529:AAEpZOqbl0CjQcfGNldpmLhFTHVzs6wReTo/"
+                    if bot_tg_id is not None:
+                        if bot_tg_id == 7808038529:
+                            bot_url = "https://api.telegram.org/bot7808038529:AAEpZOqbl0CjQcfGNldpmLhFTHVzs6wReTo/"
+                        elif bot_tg_id == 7580158587:
+                            bot_url = "https://api.telegram.org/bot7580158587:AAHz39u5Lpy-59Ljw219R3AtvoqM6U81MiI/"
                     else:
                         bot_url = "https://api.telegram.org/bot8107033334:AAE3Qetvz1L2K3zGuQAM3T_7cb8qsdkhwV8/"
 
