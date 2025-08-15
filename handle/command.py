@@ -374,6 +374,8 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
             
             if log_danbao_old is not None and log_danbao_new_id is not None:
                 db.danbao_update_transfer_data(log_danbao_old, log_danbao_new_id)
+
+            net.deleteMessages(destBotUrl, group_tg_id, [msg_tg_id])
     
         return None
     
@@ -383,6 +385,7 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
         if official:
             bot_url = helpp.get_bot_url(group_tg_id, 1, True)
             net.sendMessageOne(bot_url, group_tg_id, '本群办理转押中，如有纠纷或未完成交易的，请2小时内及时联系我申报！', pin=True)
+            net.deleteMessages(bot_url, group_tg_id, [msg_tg_id])
             title_new = title.replace('已押', '【办理转押中】已押')
             title_new = title_new.replace("土豆公群", "公群")
             setGroupTitle(bot_url, group_tg_id, title_new, title)
@@ -399,6 +402,7 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
 
             bot_url = helpp.get_bot_url(group_tg_id, 1, True)
             net.sendMessageOne(bot_url, group_tg_id, '本群办理退押中，如有纠纷或未完成交易的，请2小时内及时联系我申报，已办理退押过后不予受理！', pin=True)
+            net.deleteMessages(bot_url, group_tg_id, [msg_tg_id])
             title_new = title.replace('已押', '【办理退押中】已押')
             title_new = title_new.replace("土豆公群", "公群")
             setGroupTitle(bot_url, group_tg_id, title_new, title)
@@ -424,6 +428,7 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
     
             bot_url = helpp.get_bot_url(group_tg_id, 1, True)
             net.sendMessageOne(bot_url, group_tg_id, '本群办理押金下发中，如有纠纷或未完成交易的，请2小时内及时联系我申报！', pin=True)
+            net.deleteMessages(bot_url, group_tg_id, [msg_tg_id])
     
             pattern = r'公群(\s*)(\d+)(.*)已押(\s*)([\d\.]*)([百千万亿]*)[uU](.*)'
             result = re.search(pattern, title)
@@ -443,7 +448,7 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
             currentDeposit = helpp.to_num_new(float(currentDeposit - decreaseDeposit))
 
             prefix = "公群"
-            title_new = "%s%s%s%s【办理押金下发中】已押%s%sU【+冻结%sU】%s" % (prefix, result.group(1), result.group(2), result.group(3), result.group(4), helpp.num_strip_zero(currentDeposit), helpp.num_strip_zero(decreaseDeposit), result.group(7))
+            title_new = "%s%s%s%s【办理押金下发中】已押%s%sU【+暂冻%sU】%s" % (prefix, result.group(1), result.group(2), result.group(3), result.group(4), helpp.num_strip_zero(currentDeposit), helpp.num_strip_zero(decreaseDeposit), result.group(7))
             setGroupTitle(bot_url, group_tg_id, title_new, title)
             
         return
@@ -484,6 +489,8 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
             prefix = "公群"
             title_new = "%s%s%s%s【办理减押中】已押%s%sU【+暂冻%sU】%s" % (prefix, result.group(1), result.group(2), result.group(3), result.group(4), helpp.num_strip_zero(currentDeposit), helpp.num_strip_zero(decreaseDeposit), result.group(7))
             setGroupTitle(bot_url, group_tg_id, title_new, title)
+
+            net.deleteMessages(bot_url, group_tg_id, [msg_tg_id])
     
             if group_boss is not None:
                 net.sendMessageOne(bot_url, group_tg_id, '@%s 请提供下押原地址' % group_boss['username'])
@@ -594,6 +601,8 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
             return net.sendMessageOne(botUrl, group_tg_id, '操作金额超出押金')
             
         actAmount = actAmount - 3
+        actAmountStr = str(actAmount).rstrip('0')
+        actAmountStr = actAmountStr.rstrip('.')
 
         boss = db.group_admin_title_one(group_tg_id, 1)
         bossUsername = ''
@@ -609,7 +618,7 @@ def index(group_tg_id, user_tg_id, msg_tg_id, text, group, reply_message_tg_id, 
 #手续费 3%s
 #%s %s%s
 #地址 %s
-        ''' % (orderNum, workNum, groupNum, bossUsername, actUnit, actType, actAmount, actUnit, reply_text)
+        ''' % (orderNum, workNum, groupNum, bossUsername, actUnit, actType, actAmountStr, actUnit, reply_text)
         
         return net.sendMessageOne(botUrl, group_tg_id, msg)
 
