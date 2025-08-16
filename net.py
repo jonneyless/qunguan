@@ -1917,10 +1917,10 @@ def transferGroup(srcGroupId, dstGroupId):
     flag = False
 
     response = requests.post(tg_url, json=data, headers=headers, timeout=30)
-    if response is not None:
-        response_text = json.loads(response.text)
+    if response is not None and response.status_code == 200:
+        response_text = response.json()
 
-        if ("message" in response_text) and response_text["message"] == "success":
+        if "message" in response_text and response_text["message"] == "success":
             flag = True
 
     return flag
